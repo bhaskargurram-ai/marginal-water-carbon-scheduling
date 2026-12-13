@@ -1,1 +1,49 @@
-# marginal-water-carbon-scheduling
+# Marginal water–carbon accounting for carbon-aware AI scheduling
+
+Code and data products for:
+
+> Gurram, B. *Carbon-Aware Scheduling of AI Computing Shifts Water-Scarcity Impacts into Stressed Basins Unless Carbon and Water Share One Marginal Accounting Boundary.* Manuscript submitted, 2026.
+
+The pipeline estimates hourly **marginal CO₂ (MEF), marginal water-consumption (MWF) and marginal scarcity-weighted water (MSWF) factors** for 16 US grid regions from public unit-level data. It then audits carbon-, water- and scarcity-aware scheduling of flexible data-centre load at 15 US hubs under every accounting convention. Everything runs on a CPU from open data.
+
+## Data products (`results/`)
+| File | Contents |
+|---|---|
+| `marginal_factors_season_hour_{2023,2024}.csv` | MEF, MWF, MSWF by region × season × local hour, with 95% bootstrap intervals |
+| `average_factors_hourly_{2023,2024}.csv.gz` | Hourly grid-average CO₂, water and scarcity-weighted water factors by balancing authority |
+| `robustness_table.csv` | Main outcomes for 20 sensitivity configurations |
+| `mc_fleet_2023.csv` | 2,000 random fleet compositions (Monte Carlo) |
+| `ai_mix_{2023,2024}.csv` | AI workload mix (training / batch / interactive inference) |
+| `leave_one_hub_out_2023.csv`, `hub_contributions_2023.csv` | Fleet-composition diagnostics |
+| `avert_validation_2023.csv` | Comparison of marginal CO₂ factors with EPA AVERT |
+
+Units: CO₂ kg/MWh; water L/MWh; scarcity-weighted water L-eq/MWh (Pfister WSI on WRI Aqueduct 3.0 monthly baseline water stress).
+
+## Reproduce
+```bash
+pip install -r requirements.txt
+export MWC_WORK=$(pwd)            # data/ and out/ are created here
+bash code/download_data.sh        # PUDL (EIA-860/923/930, EPA CEMS), WRI Aqueduct 3.0, NOAA ISD-Lite, EPA AVERT
+cd code
+for Y in 2023 2024; do python build_plants.py $Y; python cems_ba_hourly.py $Y; python factors.py $Y 200; done
+python sim.py 2023 TOWER 0.3 24 0.5 base      # main case
+bash robust.sh                                # 20 sensitivity configurations
+bash fillq.sh                                 # plant water-intensity filling bounds
+python sim.py 2023 TOWER 0.3 24 0.5 fcst '{"forecast": "persist24"}'
+python sim.py 2023 TOWER 0.5 168 0.5 aitrain; python sim.py 2023 TOWER 0.2 24 0.5 aiint   # AI workload classes
+python mc_fleet.py 2023 2000; python loo.py; python concentration.py
+python analysis.py 2023 TOWER
+python make_figs.py; python make_figs2.py     # figures to $MWC_WORK/paper/figs
+```
+On four CPU cores the main pipeline takes about 30 minutes, most of it spent downloading and aggregating the CEMS data.
+
+## Code map
+- `build_plants.py`: plant water intensities, freshwater share, Aqueduct basin join, monthly WSI
+- `cems_ba_hourly.py`: CEMS unit-hours to balancing-authority hourly fossil generation, CO₂, water and scarcity-weighted water
+- `factors.py`: average factors and the marginal regressions (Siler-Evans), with block bootstrap
+- `sites.py`: hubs, NOAA weather, wet bulb and cooling archetypes (tower, adiabatic, dry)
+- `factors_lib.py`, `sim.py`: cost cubes, exact greedy scheduler, evaluation under all conventions
+- `mc_fleet.py`, `loo.py`, `concentration.py`: fleet-composition analyses
+
+## License
+Code: MIT. The derived data in `results/` are released under CC BY 4.0. Input data remain under their providers' terms (EIA, EPA, WRI, NOAA, Catalyst Cooperative PUDL).

@@ -1,0 +1,66 @@
+"""Assemble per-site, per-hour cost cube (per MWh of IT energy) under each accounting convention."""
+import os as _os; WORK = _os.environ.get("MWC_WORK", _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..")))
+import os
+import numpy as np, pandas as pd
+from sites import SITES, site_basins, read_isd, wet_bulb, cooling, wsi_pfister
+
+O = os.environ.get("OUTDIR", WORK + "/out")
+SEASON = {12: "DJF", 1: "DJF", 2: "DJF", 3: "MAM", 4: "MAM", 5: "MAM", 6: "JJA", 7: "JJA", 8: "JJA",
+          9: "SON", 10: "SON", 11: "SON"}
+NW = ["BPAT", "PGE", "PACW", "GCPD", "CHPD", "DOPD", "PSEI", "AVA", "SCL", "TPWR", "IPCO", "NWMT"]
+_cache = {}
+
+
+def load_factor_cube(Y, arch="TOWER", hydro=False, stress="pfister", marg_spec="gen", nboot=100,
+                     evap_mode="temp", sites=None):
+    key = (Y, arch, hydro, stress, marg_spec, nboot, evap_mode, tuple(sites) if sites else None)
+    if key in _cache: return _cache[key]
+    SI = SITES if sites is None else SITES[SITES.site.isin(sites)].reset_index(drop=True)
+    idx = pd.date_range(f"{Y}-01-01", f"{Y}-12-31 23:00", freq="h")
+    T, S = len(idx), len(SI)
+    avg = pd.read_parquet(f"{O}/avg_factors_{Y}.parquet")
+    M = pd.read_pickle(f"{O}/marg_factors_{Y}.pkl")
+    sb = site_basins().set_index("site")
+    out = {k: np.zeros((S, T)) for k in ["carbon_avg", "carbon_marg", "water_avg", "water_marg", "direct_water",
+                                         "scar_site", "scar_avg", "scar_marg", "energy", "pue", "wsi_site"]}
+    nb = min(nboot, len(M.boot_c.iloc[0])) if nboot else 0
+    boot = {k: np.zeros((nb, S, T), dtype=np.float32) for k in ["carbon", "water", "scar"]} if nb else None
+    sfx = "_hy" if hydro else ""
+    for s, st in SI.iterrows():
+        w = read_isd(st.station, Y); twb = wet_bulb(w.tdb.values, w.tdp.values)
+        pue, dw = cooling(w.tdb.values, twb, arch, evap_frac_mode=evap_mode)   # L per kWh IT
+        dw = dw * 1000.0                                                        # L per MWh IT
+        a = avg[avg.ba == st.ba].drop(columns="ba").set_index("h").astype(float).reindex(idx).interpolate(limit_direction="both")
+        mr = "NWPOOL" if st.ba in NW else st.ba
+        lt = idx.tz_localize("UTC").tz_convert(st.tz)
+        mm = M[M.mr == mr].set_index(["season", "hod"])
+        keys = list(zip([SEASON[m] for m in lt.month], lt.hour))
+        sel = mm.reindex(keys)
+        sfx2 = {"gen": "", "dem": "_dem", "netload": "_dem", "int": "_int"}[marg_spec]
+        mef, mwf, mswf = sel["mef_c" + sfx2].values, sel["mwf" + sfx2].values, sel["mswf" + sfx2].values
+        if stress == "pfister":
+            wsi_m = np.array([sb.loc[st.site, f"wsi_{m:02d}"] for m in range(1, 13)])
+        elif stress == "bws":   # raw baseline-water-stress ratio capped at 1
+            wsi_m = np.clip(np.array([float(sb.loc[st.site, f"bws_{m:02d}_raw"]) for m in range(1, 13)]), 0, 1)
+        wsi = wsi_m[idx.month - 1]
+        awf, aswf = a["awf" + sfx].values, a["aswf" + sfx].values
+        if stress == "bws":
+            aswf = a["aswf_b"].values; mswf = sel["mswf_b"].values
+        out["pue"][s] = pue; out["energy"][s] = pue
+        out["carbon_avg"][s] = pue * a.aef_c.values
+        out["carbon_marg"][s] = pue * mef
+        out["direct_water"][s] = dw
+        out["water_avg"][s] = pue * awf + dw
+        out["water_marg"][s] = pue * mwf + dw
+        out["wsi_site"][s] = wsi
+        out["scar_site"][s] = (pue * awf + dw) * wsi            # conventional: all water charged to site basin
+        out["scar_avg"][s] = pue * aswf + dw * wsi              # generator-basin, average
+        out["scar_marg"][s] = pue * mswf + dw * wsi             # generator-basin, marginal (proposed)
+        if nb:
+            bc = np.stack(sel.boot_c.values)[:, :nb].T; bw = np.stack(sel.boot_w.values)[:, :nb].T
+            bs = np.stack(sel.boot_sw.values)[:, :nb].T
+            boot["carbon"][:, s] = pue * bc; boot["water"][:, s] = pue * bw + dw; boot["scar"][:, s] = pue * bs + dw * wsi
+    out["idx"] = idx; out["sites"] = SI
+    if nb: out["boot"] = boot
+    _cache[key] = out
+    return out

@@ -1,0 +1,91 @@
+policy,metric,site,contrib_pct
+C-avg,scar_marg,N. Virginia,-0.2690251325568053
+C-avg,scar_marg,Columbus OH,-0.557288665792186
+C-avg,scar_marg,Chicago,-0.4170008064132977
+C-avg,scar_marg,Dallas,-1.7383735741676472
+C-avg,scar_marg,Phoenix,14.240367881780793
+C-avg,scar_marg,Quincy WA,0.3424594392140447
+C-avg,scar_marg,Hillsboro OR,0.015845458325086475
+C-avg,scar_marg,Council Bluffs,-0.4348507154578102
+C-avg,scar_marg,Atlanta,-1.3274644149632115
+C-avg,scar_marg,Silicon Valley,2.3966559121107354
+C-avg,scar_marg,Reno,0.09153770890776528
+C-avg,scar_marg,Salt Lake City,-0.6629911163992774
+C-avg,scar_marg,Charlotte,0.6955665645735634
+C-avg,scar_marg,Memphis,0.12360130084243946
+C-avg,scar_marg,Tulsa,-0.6172168613663861
+C-avg,carbon_marg,N. Virginia,-1.5635063032527083
+C-avg,carbon_marg,Columbus OH,-1.574326633398007
+C-avg,carbon_marg,Chicago,-1.442279276542345
+C-avg,carbon_marg,Dallas,-0.5294468686433214
+C-avg,carbon_marg,Phoenix,2.0704482936533894
+C-avg,carbon_marg,Quincy WA,3.0565721994552155
+C-avg,carbon_marg,Hillsboro OR,0.20289542030137409
+C-avg,carbon_marg,Council Bluffs,-2.4189866996739644
+C-avg,carbon_marg,Atlanta,-2.270827530434408
+C-avg,carbon_marg,Silicon Valley,2.123924782985108
+C-avg,carbon_marg,Reno,-0.07627582481429217
+C-avg,carbon_marg,Salt Lake City,-2.9205221760642512
+C-avg,carbon_marg,Charlotte,1.2615243657043096
+C-avg,carbon_marg,Memphis,0.9991429543341023
+C-avg,carbon_marg,Tulsa,-1.1086831373849997
+C-marg,scar_marg,N. Virginia,-0.1515620930394832
+C-marg,scar_marg,Columbus OH,-0.3580446955414058
+C-marg,scar_marg,Chicago,-0.26213561686946996
+C-marg,scar_marg,Dallas,-5.333849962626823
+C-marg,scar_marg,Phoenix,16.103681192320273
+C-marg,scar_marg,Quincy WA,0.11276483009800052
+C-marg,scar_marg,Hillsboro OR,0.20444066315464726
+C-marg,scar_marg,Council Bluffs,-0.4320584202524241
+C-marg,scar_marg,Atlanta,-1.1222044992159288
+C-marg,scar_marg,Silicon Valley,2.635641378291194
+C-marg,scar_marg,Reno,7.653012448829205
+C-marg,scar_marg,Salt Lake City,-0.6691636155006182
+C-marg,scar_marg,Charlotte,-0.37755214251923347
+C-marg,scar_marg,Memphis,0.10431464713478183
+C-marg,scar_marg,Tulsa,-1.2348227327358299
+C-marg,carbon_marg,N. Virginia,-1.054165136342453
+C-marg,carbon_marg,Columbus OH,-1.0703417427790018
+C-marg,carbon_marg,Chicago,-0.9615585978501271
+C-marg,carbon_marg,Dallas,-1.805000457440525
+C-marg,carbon_marg,Phoenix,2.3300736131158324
+C-marg,carbon_marg,Quincy WA,0.7153549062538553
+C-marg,carbon_marg,Hillsboro OR,0.6561992297558961
+C-marg,carbon_marg,Council Bluffs,-2.3978777130790894
+C-marg,carbon_marg,Atlanta,-1.9728588003351168
+C-marg,carbon_marg,Silicon Valley,2.295252823524806
+C-marg,carbon_marg,Reno,2.1892945743731733
+C-marg,carbon_marg,Salt Lake City,-2.971807752296806
+C-marg,carbon_marg,Charlotte,-1.1872287431085646
+C-marg,carbon_marg,Memphis,0.5497490605779465
+C-marg,carbon_marg,Tulsa,-2.439707209977527
+S-marg,scar_marg,N. Virginia,0.5570316683100938
+S-marg,scar_marg,Columbus OH,-0.6458646252709216
+S-marg,scar_marg,Chicago,-0.1769864483036967
+S-marg,scar_marg,Dallas,-6.332775193017133
+S-marg,scar_marg,Phoenix,-10.180838475885999
+S-marg,scar_marg,Quincy WA,0.33001372839493404
+S-marg,scar_marg,Hillsboro OR,0.33273619504394897
+S-marg,scar_marg,Council Bluffs,0.37307876081671054
+S-marg,scar_marg,Atlanta,-1.3281821750951712
+S-marg,scar_marg,Silicon Valley,-1.5667655153318563
+S-marg,scar_marg,Reno,-4.586121720131922
+S-marg,scar_marg,Salt Lake City,-0.19346901331622118
+S-marg,scar_marg,Charlotte,-0.9037557207159321
+S-marg,scar_marg,Memphis,0.30568522856895775
+S-marg,scar_marg,Tulsa,-1.2313175714350009
+S-marg,carbon_marg,N. Virginia,2.982404898609132
+S-marg,carbon_marg,Columbus OH,-1.6473525280863304
+S-marg,carbon_marg,Chicago,-0.03213671763849095
+S-marg,carbon_marg,Dallas,-2.0821749999086343
+S-marg,carbon_marg,Phoenix,-1.505011142573907
+S-marg,carbon_marg,Quincy WA,3.015952764050728
+S-marg,carbon_marg,Hillsboro OR,2.4831901945104957
+S-marg,carbon_marg,Council Bluffs,2.531745492837343
+S-marg,carbon_marg,Atlanta,-2.2657367545382745
+S-marg,carbon_marg,Silicon Valley,-1.269970243135503
+S-marg,carbon_marg,Reno,-1.3024865020700473
+S-marg,carbon_marg,Salt Lake City,0.09584389403824073
+S-marg,carbon_marg,Charlotte,-1.0823100921873072
+S-marg,carbon_marg,Memphis,2.959477667923869
+S-marg,carbon_marg,Tulsa,-2.431058305854077
