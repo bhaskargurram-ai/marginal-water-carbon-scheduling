@@ -1,5 +1,7 @@
 # Marginal water–carbon accounting for carbon-aware AI scheduling
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25144727.svg)](https://doi.org/10.5281/zenodo.25144727)
+
 Code and data products for:
 
 > Gurram, B. *Carbon-Aware Scheduling of AI Computing Shifts Water-Scarcity Impacts into Stressed Basins Unless Carbon and Water Share One Marginal Accounting Boundary.* Manuscript submitted, 2026.
