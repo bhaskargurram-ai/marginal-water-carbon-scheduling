@@ -1,0 +1,8 @@
+{
+  "title": "marginal-water-carbon-scheduling: code and factor tables for marginal water-carbon accounting of carbon-aware AI scheduling",
+  "upload_type": "software",
+  "creators": [{"name": "Gurram, Bhaskar", "affiliation": "Independent Researcher"}],
+  "description": "Pipeline and data products estimating hourly marginal CO2, water-consumption and scarcity-weighted water factors for US grid regions from public data (EPA CEMS, EIA-923/930, WRI Aqueduct 3.0, NOAA ISD), and auditing carbon-, water- and scarcity-aware scheduling of flexible data-centre load.",
+  "license": "MIT",
+  "keywords": ["data centers", "water scarcity", "marginal emissions", "carbon-aware computing", "water-energy nexus"]
+}

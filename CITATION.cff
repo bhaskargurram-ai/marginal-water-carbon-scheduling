@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite it as below."
+title: "marginal-water-carbon-scheduling"
+authors:
+  - family-names: Gurram
+    given-names: Bhaskar
+    affiliation: Independent Researcher
+version: 1.0.0
+date-released: 2026-12-13
+license: MIT
+repository-code: "https://github.com/bhaskargurram-ai/marginal-water-carbon-scheduling"
