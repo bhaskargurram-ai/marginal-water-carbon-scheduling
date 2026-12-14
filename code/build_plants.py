@@ -68,10 +68,25 @@ pa["wi_raw"] = np.where(pa.steam_gen > 1000, pa.cons_gal / pa.steam_gen, np.nan)
 pa.loc[(pa.wi_raw < 0) | (pa.wi_raw > 3000), "wi_raw"] = np.nan  # implausible reports
 # fallback: national median by fuel class among plants with valid reports
 FILLQ = float(os.environ.get("FILLQ", "0.5"))
-med = pa[pa.wi_raw.notna() & (pa.steam_gen > 1e4)].groupby("fc").wi_raw.quantile(FILLQ)
+# dry-cooled plants (EIA-923 cooling type DC only) consume almost no cooling water and often report none;
+# they are filled with the dry-cooling value (Macknick et al. 2012, ~2 gal/MWh), not the wet-cooled median
+DRY_WI = float(os.environ.get("DRY_WI", "2.0"))
+_ce = pd.read_parquet(f"{P}/_core_eia860__cooling_equipment.parquet",
+                      columns=["plant_id_eia", "report_date"] + [f"cooling_type_{i}" for i in range(1, 5)])
+_ce = _ce[pd.to_datetime(_ce.report_date).dt.year <= Y]
+_ce = _ce[pd.to_datetime(_ce.report_date).dt.year == pd.to_datetime(_ce.report_date).dt.year.max()]
+_t860 = (_ce.melt(id_vars="plant_id_eia", value_vars=[f"cooling_type_{i}" for i in range(1, 5)]).dropna()
+           .groupby("plant_id_eia").value.agg(lambda v: ",".join(sorted(set(map(str, v))))))
+pa["ctype860"] = pa.plant_id_eia.map(_t860)
+_dry = lambda c: isinstance(c, str) and c != "" and set(c.split(",")) == {"DC"}
+pa["dry_only"] = [(_dry(a) if isinstance(a, str) and a != "" else _dry(b)) for a, b in zip(pa.ctype, pa.ctype860)]
+med = pa[pa.wi_raw.notna() & (pa.steam_gen > 1e4) & ~pa.dry_only].groupby("fc").wi_raw.quantile(FILLQ)
 pa["wi_steam"] = pa.wi_raw
 miss = pa.wi_steam.isna() & (pa.steam_gen > 0) & pa.fc.isin(["coal", "gas", "oil", "nuclear", "other"])
 pa.loc[miss, "wi_steam"] = pa.loc[miss, "fc"].map(med)
+pa.loc[miss & pa.dry_only, "wi_steam"] = DRY_WI
+print("dry-only plants filled with dry value:", int((miss & pa.dry_only).sum()),
+      "steam-gen share:", round(pa.loc[miss & pa.dry_only, "steam_gen"].sum() / pa.steam_gen.sum(), 3))
 pa["wi_steam"] = pa.wi_steam.fillna(0.0)
 pa["wi_filled"] = miss
 # freshwater share: plants cooled only with saline/brackish water do not draw on freshwater basins
