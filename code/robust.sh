@@ -14,4 +14,12 @@ python3 analysis.py 2023 ADIAB > ../out/analysis_2023_adiab.txt 2>&1
 python3 sim.py 2023 TOWER 0.3 24 0.5 phxAZPS '{"ba_map": {"Phoenix": "AZPS"}, "nboot": 0}' >/dev/null 2>&1
 python3 sim.py 2023 TOWER 0.3 24 0.5 phxDRY '{"arch_map": {"Phoenix": "DRY"}, "nboot": 0}' >/dev/null 2>&1
 python3 sim.py 2023 TOWER 0.3 24 0.5 curtail '{"curtail": {"CISO": [9, 16, ["MAM", "JJA", "SON"]]}, "nboot": 0}' >/dev/null 2>&1
+python3 sim.py 2023 TOWER 0.3 24 0.5 phxMIX75 '{"ba_mix": {"Phoenix": {"SRP": 0.75, "AZPS": 0.25}}, "nboot": 0}' >/dev/null 2>&1
+python3 sim.py 2023 TOWER 0.3 24 0.5 phxMIX '{"ba_mix": {"Phoenix": {"SRP": 0.5, "AZPS": 0.5}}, "nboot": 0}' >/dev/null 2>&1
+python3 sim.py 2023 TOWER 0.3 24 0.5 phxMIX25 '{"ba_mix": {"Phoenix": {"SRP": 0.25, "AZPS": 0.75}}, "nboot": 0}' >/dev/null 2>&1
+# load-based interconnection regression (adds *_icl columns to the factor tables)
+python3 factors_icl.py 2023 >/dev/null 2>&1
+python3 sim.py 2023 TOWER 0.3 24 0.5 icl '{"marg_spec": "icl", "nboot": 0}' >/dev/null 2>&1
+# treated effluent counted as non-freshwater (separate output folder)
+( export OUTDIR=$(cd ..; pwd)/out_reclaim RECLAIMED=zero; mkdir -p $OUTDIR; python3 build_plants.py 2023 >/dev/null 2>&1; python3 cems_ba_hourly.py 2023 >/dev/null 2>&1; python3 factors.py 2023 20 >/dev/null 2>&1; python3 sim.py 2023 TOWER 0.3 24 0.5 reclaim '{"nboot":20}' >/dev/null 2>&1 )
 echo ALLDONE

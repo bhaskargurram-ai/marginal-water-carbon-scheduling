@@ -93,7 +93,8 @@ pa["wi_filled"] = miss
 ce = pd.read_parquet(f"{P}/_core_eia860__cooling_equipment.parquet", columns=["plant_id_eia", "report_date", "water_type_code"])
 ce = ce[pd.to_datetime(ce.report_date).dt.year <= Y]
 ce = ce[pd.to_datetime(ce.report_date).dt.year == pd.to_datetime(ce.report_date).dt.year.max()]
-ff = ce.assign(fresh=~ce.water_type_code.isin(["SA", "BR"])).groupby("plant_id_eia").fresh.mean().rename("fresh_frac")
+NONFRESH = ["SA", "BR"] + (["BE"] if os.environ.get("RECLAIMED", "fresh") == "zero" else [])   # BE: treated effluent (sensitivity)
+ff = ce.assign(fresh=~ce.water_type_code.isin(NONFRESH)).groupby("plant_id_eia").fresh.mean().rename("fresh_frac")
 pa = pa.merge(ff, on="plant_id_eia", how="left"); pa["fresh_frac"] = pa.fresh_frac.fillna(1.0)
 pa["wi_steam"] = pa.wi_steam * pa.fresh_frac
 # plant-level intensity per MWh of total plant generation (CT/IC peakers ~0 cooling water)

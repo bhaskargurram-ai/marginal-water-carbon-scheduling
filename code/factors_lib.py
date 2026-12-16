@@ -12,13 +12,15 @@ _cache = {}
 
 
 def load_factor_cube(Y, arch="TOWER", hydro=False, stress="pfister", marg_spec="gen", nboot=100,
-                     evap_mode="temp", sites=None, ba_map=None, arch_map=None, curtail=None):
+                     evap_mode="temp", sites=None, ba_map=None, arch_map=None, curtail=None, ba_mix=None):
+    # ba_mix: {site: {BA: weight}} blends the average and marginal factors of several BAs for a hub
+    #         (hub load split between utilities; point estimates only, nboot must be 0)
     # ba_map: {site: BA} uses another BA's average and marginal factors for a hub (stress test)
     # arch_map: {site: archetype} overrides the cooling archetype for a hub
     # curtail: {mr: [first_hour, last_hour, [seasons]]} sets marginal factors to zero in those
     #          local hours (bound for curtailed renewables on the margin)
     key = (Y, arch, hydro, stress, marg_spec, nboot, evap_mode, tuple(sites) if sites else None,
-           str(ba_map), str(arch_map), str(curtail))
+           str(ba_map), str(arch_map), str(curtail), str(ba_mix))
     if key in _cache: return _cache[key]
     SI = SITES if sites is None else SITES[SITES.site.isin(sites)].reset_index(drop=True)
     idx = pd.date_range(f"{Y}-01-01", f"{Y}-12-31 23:00", freq="h")
@@ -43,8 +45,16 @@ def load_factor_cube(Y, arch="TOWER", hydro=False, stress="pfister", marg_spec="
         mm = M[M.mr == mr].set_index(["season", "hod"])
         keys = list(zip([SEASON[m] for m in lt.month], lt.hour))
         sel = mm.reindex(keys)
-        sfx2 = {"gen": "", "dem": "_dem", "netload": "_dem", "int": "_int"}[marg_spec]
+        sfx2 = {"gen": "", "dem": "_dem", "netload": "_dem", "int": "_int", "icl": "_icl"}[marg_spec]
         mef, mwf, mswf = sel["mef_c" + sfx2].values.copy(), sel["mwf" + sfx2].values.copy(), sel["mswf" + sfx2].values.copy()
+        if ba_mix and st.site in ba_mix:
+            assert not nboot, "ba_mix supports point estimates only"
+            a = sum(wt * avg[avg.ba == b].drop(columns="ba").set_index("h").astype(float).reindex(idx).interpolate(limit_direction="both")
+                    for b, wt in ba_mix[st.site].items())
+            mef = mwf = mswf = 0
+            for b, wt in ba_mix[st.site].items():
+                sb_ = M[M.mr == ("NWPOOL" if b in NW else b)].set_index(["season", "hod"]).reindex(keys)
+                mef = mef + wt * sb_["mef_c" + sfx2].values; mwf = mwf + wt * sb_["mwf" + sfx2].values; mswf = mswf + wt * sb_["mswf" + sfx2].values
         zmask = np.zeros(T, bool)
         if curtail and mr in curtail:
             h0, h1, seas = curtail[mr]

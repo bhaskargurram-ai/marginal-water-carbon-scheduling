@@ -146,7 +146,7 @@ def fig4():
         ax.plot(q.d_carbon_avg, q.d_scar_site, color=BLUE, lw=1.0, ls="--", marker="o", ms=2.4, mfc="white",
                 label="Same conventional schedules, as reported\nunder conventional accounting")
         m0 = F[(F.family == "marginal") & (F.lam == 0)].iloc[0]
-        ax.annotate("carbon-only", (m0.d_carbon_marg, m0.d_scar_marg), xytext=(-4, 10), textcoords="offset points", fontsize=6.2, color=INK2, ha="right")
+        ax.annotate("carbon-only\n(λ = 0)", (m0.d_carbon_marg, m0.d_scar_marg), xytext=(-7, -1), textcoords="offset points", fontsize=6.2, color=ORANGE, ha="right", va="center")
         ax.axhline(0, color=AXIS, lw=0.7); ax.axvline(0, color=AXIS, lw=0.7)
         ax.set_xlabel("Change in consequential CO₂ (%)"); ax.set_ylabel("Change in scarcity-weighted water (%)")
         ax.set_title(f"{Y}", fontsize=7.5); panel(ax, L)
@@ -182,7 +182,7 @@ def fig6():
     for f in sorted(glob.glob(f"{O}/sim_*.parquet")):
         d = pd.read_parquet(f); st = d[d["mode"] == "spatiotemporal"].set_index("policy")
         r0 = d.iloc[0]; ex = json.loads(r0.get("extra", "{}") or "{}")
-        if r0.tag in ("aitrain", "aiint", "fcst", "noPHX", "dem", "phxAZPS", "phxDRY", "curtail", "base0") or (r0.tag == "alpha" and int(r0.year) == 2024): continue
+        if r0.tag in ("aitrain", "aiint", "fcst", "noPHX", "dem", "phxAZPS", "phxDRY", "curtail", "base0", "phxMIX", "phxMIX75", "phxMIX25", "icl", "reclaim") or (r0.tag == "alpha" and int(r0.year) == 2024): continue
         lab = f"{int(r0.year)} {r0.arch}"
         if r0.tag == "alpha": lab += f", flexible share {r0.alpha:.0%}"
         if r0.tag == "win": lab += f", window {int(r0.win)} h"
