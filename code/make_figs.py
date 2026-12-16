@@ -1,6 +1,6 @@
-import os as _os; WORK = _os.environ.get("MWC_WORK", _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..")))
 """Publication figures (PDF + PNG). Palette from the reference categorical/diverging scheme; sans-serif,
 light dashed grids behind data, open spines, markers on lines, direct labels where possible."""
+import os as _os; WORK = _os.environ.get("MWC_WORK", _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..")))
 import glob, json, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -182,7 +182,7 @@ def fig6():
     for f in sorted(glob.glob(f"{O}/sim_*.parquet")):
         d = pd.read_parquet(f); st = d[d["mode"] == "spatiotemporal"].set_index("policy")
         r0 = d.iloc[0]; ex = json.loads(r0.get("extra", "{}") or "{}")
-        if r0.tag in ("aitrain", "aiint", "fcst", "noPHX", "dem", "phxAZPS", "phxDRY", "curtail", "base0", "phxMIX", "phxMIX75", "phxMIX25", "icl", "reclaim") or (r0.tag == "alpha" and int(r0.year) == 2024): continue
+        if r0.tag in ("aitrain", "aiint", "fcst", "noPHX", "dem", "phxAZPS", "phxDRY", "curtail", "base0", "phxMIX", "phxMIX75", "phxMIX25", "icl", "reclaim", "ctl") or (r0.tag == "alpha" and int(r0.year) == 2024): continue
         lab = f"{int(r0.year)} {r0.arch}"
         if r0.tag == "alpha": lab += f", flexible share {r0.alpha:.0%}"
         if r0.tag == "win": lab += f", window {int(r0.win)} h"

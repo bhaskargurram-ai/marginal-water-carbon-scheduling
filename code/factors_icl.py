@@ -3,8 +3,9 @@
 Regresses hour-to-hour changes in interconnection-wide CEMS fossil CO2, cooling-water consumption and
 scarcity-weighted water on changes in interconnection-wide EIA-930 demand, per season x local hour of
 the hub region. Adds columns mef_c_icl, mwf_icl, mswf_icl to marg_factors_Y.pkl (marg_spec="icl")."""
+import os as _os; WORK = _os.environ.get("MWC_WORK", _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..")))
 import os, sys, numpy as np, pandas as pd, duckdb
-Y = int(sys.argv[1]); R = os.environ.get("MWC_WORK", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))); O = os.environ.get("OUTDIR", f"{R}/out")
+Y = int(sys.argv[1]); R = WORK; O = os.environ.get("OUTDIR", f"{R}/out")
 NW = ["BPAT", "PGE", "PACW", "GCPD", "CHPD", "DOPD", "PSEI", "AVA", "SCL", "TPWR", "IPCO", "NWMT"]
 TZ = {"PJM": "America/New_York", "MISO": "America/Chicago", "ERCO": "America/Chicago", "SWPP": "America/Chicago",
       "SOCO": "America/New_York", "CISO": "America/Los_Angeles", "TVA": "America/Chicago", "DUK": "America/New_York",

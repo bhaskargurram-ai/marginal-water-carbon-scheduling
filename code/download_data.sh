@@ -20,3 +20,12 @@ for st in 724030-93738 724280-14821 725300-94846 722590-03927 722780-23183 72782
 done
 # EPA AVERT avoided emission rates (validation only)
 [ -f $D/avert/avert.xlsx ] || curl -fL -o $D/avert/avert.xlsx https://www.epa.gov/system/files/documents/2024-04/avert_emission_rates_04-11-24_0.xlsx
+
+# Aqueduct 4.0 monthly baseline (sensitivity) and AWARE 1.2 factors with the AWARE 2.0 basin grid (sensitivity)
+mkdir -p $D/aq40 $D/aware
+if [ ! -d $D/aq40/Aqueduct40_waterrisk_download_Y2023M07D05 ]; then
+  curl -fL -o $D/aq40/aq40.zip https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip
+  (cd $D/aq40 && unzip -o -q aq40.zip "*/CVS/Aqueduct40_baseline_monthly*")
+fi
+[ -f $D/aware/aware12.xlsx ] || curl -fL -o $D/aware/aware12.xlsx https://wulca-waterlca.org/wordpress/wp-content/uploads/AWARE_watersheds_v12_20240531.xlsx
+[ -f $D/aware/BasinGrid.csv ] || curl -fL -o $D/aware/BasinGrid.csv https://raw.githubusercontent.com/GeAaSe/AWARE2.0/main/Input/mapping/BasinGrid.csv

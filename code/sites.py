@@ -42,7 +42,8 @@ def site_basins():
     out = pd.DataFrame(j.drop(columns=["geometry", "index_right"]))
     for m in range(1, 13):
         out[f"wsi_{m:02d}"] = wsi_pfister(out[f"bws_{m:02d}_raw"].astype(float).fillna(0))
-    return out
+    import stress_alt
+    return stress_alt.apply(out, wsi_pfister, latc="lat", lonc="lon")
 
 
 def read_isd(station, year):

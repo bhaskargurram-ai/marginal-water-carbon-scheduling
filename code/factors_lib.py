@@ -45,7 +45,7 @@ def load_factor_cube(Y, arch="TOWER", hydro=False, stress="pfister", marg_spec="
         mm = M[M.mr == mr].set_index(["season", "hod"])
         keys = list(zip([SEASON[m] for m in lt.month], lt.hour))
         sel = mm.reindex(keys)
-        sfx2 = {"gen": "", "dem": "_dem", "netload": "_dem", "int": "_int", "icl": "_icl"}[marg_spec]
+        sfx2 = {"gen": "", "dem": "_dem", "netload": "_dem", "int": "_int", "icl": "_icl", "ctl": "_ctl"}[marg_spec]
         mef, mwf, mswf = sel["mef_c" + sfx2].values.copy(), sel["mwf" + sfx2].values.copy(), sel["mswf" + sfx2].values.copy()
         if ba_mix and st.site in ba_mix:
             assert not nboot, "ba_mix supports point estimates only"
@@ -60,6 +60,9 @@ def load_factor_cube(Y, arch="TOWER", hydro=False, stress="pfister", marg_spec="
             h0, h1, seas = curtail[mr]
             zmask = np.array([(SEASON[m] in seas) and (h0 <= h <= h1) for m, h in zip(lt.month, lt.hour)])
             mef[zmask] = 0; mwf[zmask] = 0; mswf[zmask] = 0
+        _gl = 1.0 / (1.0 - float(os.environ.get("TD_LOSS", "0")))   # delivery losses (sensitivity)
+        if _gl != 1.0:
+            mef = mef * _gl; mwf = mwf * _gl; mswf = mswf * _gl; a = a * _gl
         if stress == "pfister":
             wsi_m = np.array([sb.loc[st.site, f"wsi_{m:02d}"] for m in range(1, 13)])
         elif stress == "bws":   # raw baseline-water-stress ratio capped at 1
@@ -82,6 +85,7 @@ def load_factor_cube(Y, arch="TOWER", hydro=False, stress="pfister", marg_spec="
             bc = np.stack(sel.boot_c.values)[:, :nb].T; bw = np.stack(sel.boot_w.values)[:, :nb].T
             bs = np.stack(sel.boot_sw.values)[:, :nb].T
             bc[:, zmask] = 0; bw[:, zmask] = 0; bs[:, zmask] = 0
+            bc = bc * _gl; bw = bw * _gl; bs = bs * _gl
             boot["carbon"][:, s] = pue * bc; boot["water"][:, s] = pue * bw + dw; boot["scar"][:, s] = pue * bs + dw * wsi
     out["idx"] = idx; out["sites"] = SI
     if nb: out["boot"] = boot

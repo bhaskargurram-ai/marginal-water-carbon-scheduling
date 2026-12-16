@@ -60,12 +60,15 @@ pa = gf.groupby("plant_id_eia").agg(gen=("gen", "sum"), steam_gen=("steam_gen", 
 dom = (gf.groupby(["plant_id_eia", "fc"]).gen.sum().reset_index()
          .sort_values("gen").groupby("plant_id_eia").last().reset_index()[["plant_id_eia", "fc"]])
 pa = pa.merge(dom, on="plant_id_eia", how="left")
+WMET = os.environ.get("WATER_METRIC", "consumption")   # "withdrawal": withdrawal volumes instead of consumption (sensitivity)
+if WMET == "withdrawal": cwm["cons_gal"] = cwm["wd_gal"]
+WI_CAP = 100000.0 if WMET == "withdrawal" else 3000.0
 ca = cwm.groupby("plant_id_eia").agg(cons_gal=("cons_gal", lambda s: s.sum(min_count=1)),
                                      ctype=("ctype", "first")).reset_index()
 pa = pa.merge(ca, on="plant_id_eia", how="left")
 # intensity referenced to all thermal (steam-cycle) generation at the plant (gal/MWh)
 pa["wi_raw"] = np.where(pa.steam_gen > 1000, pa.cons_gal / pa.steam_gen, np.nan)
-pa.loc[(pa.wi_raw < 0) | (pa.wi_raw > 3000), "wi_raw"] = np.nan  # implausible reports
+pa.loc[(pa.wi_raw < 0) | (pa.wi_raw > WI_CAP), "wi_raw"] = np.nan  # implausible reports
 # fallback: national median by fuel class among plants with valid reports
 FILLQ = float(os.environ.get("FILLQ", "0.5"))
 # dry-cooled plants (EIA-923 cooling type DC only) consume almost no cooling water and often report none;
@@ -99,7 +102,21 @@ pa = pa.merge(ff, on="plant_id_eia", how="left"); pa["fresh_frac"] = pa.fresh_fr
 pa["wi_steam"] = pa.wi_steam * pa.fresh_frac
 # plant-level intensity per MWh of total plant generation (CT/IC peakers ~0 cooling water)
 pa["wi_plant"] = np.where(pa.gen > 0, pa.wi_steam * pa.steam_gen / pa.gen.clip(lower=1e-9), 0.0)
-pa["wi_plant"] = pa.wi_plant.clip(0, 3000)
+pa["wi_plant"] = pa.wi_plant.clip(0, WI_CAP)
+# monthly plant intensities (sensitivity, env MONTHLY_WI=1): reported monthly volume / monthly steam-cycle generation
+# where plausible, otherwise the annual intensity; per MWh of total plant generation like wi_plant
+_g = gf.groupby(["plant_id_eia", "month"]).agg(gen_m=("gen", "sum"), steam_m=("steam_gen", "sum")).reset_index()
+_g = _g.merge(cwm[["plant_id_eia", "month", "cons_gal"]], on=["plant_id_eia", "month"], how="left")
+_g["wis_m"] = np.where(_g.steam_m > 100, _g.cons_gal / _g.steam_m.clip(lower=1e-9), np.nan)
+_g.loc[(_g.wis_m < 0) | (_g.wis_m > WI_CAP), "wis_m"] = np.nan
+_g = _g.merge(pa[["plant_id_eia", "wi_steam", "wi_plant", "fresh_frac", "wi_filled"]], on="plant_id_eia", how="left")
+_g["wis_m"] = np.where(_g.wis_m.notna() & ~_g.wi_filled.fillna(False).astype(bool), _g.wis_m * _g.fresh_frac, _g.wi_steam)
+_g["wim"] = np.where(_g.gen_m > 0, _g.wis_m * _g.steam_m / _g.gen_m.clip(lower=1e-9), _g.wi_plant).clip(0, WI_CAP)
+_wim = _g.pivot(index="plant_id_eia", columns="month", values="wim")
+for m in range(1, 13):
+    pa[f"wim_{m:02d}"] = pa.plant_id_eia.map(_wim[m]) if m in _wim.columns else np.nan
+    pa[f"wim_{m:02d}"] = pa[f"wim_{m:02d}"].fillna(pa.wi_plant)
+_wsm = _g.set_index(["plant_id_eia", "month"]).wis_m
 print("median steam-cycle intensity by fuel (gal/MWh):\n", med.round(0))
 
 # ---------------- basins and monthly water stress ----------------
@@ -113,6 +130,7 @@ pj = pj.drop_duplicates("plant_id_eia")
 plants = pd.DataFrame(pj).merge(pa, on="plant_id_eia", how="right")
 for m in range(1, 13):
     plants[f"wsi_{m:02d}"] = wsi_pfister(plants[f"bws_{m:02d}_raw"].astype(float).fillna(0.0))
+import stress_alt; plants = stress_alt.apply(plants, wsi_pfister)
 plants.to_parquet(f"{O}/plants_{Y}.parquet")
 
 # ---------------- plant x month x fuel-class table ----------------
@@ -122,6 +140,9 @@ pm = pm.merge(plants[["plant_id_eia", "ba", "wi_steam", "pfaf_id", "latitude", "
                      [f"bws_{m:02d}_raw" for m in range(1, 13)] + [f"wsi_{m:02d}" for m in range(1, 13)]],
               on="plant_id_eia", how="left")
 pm["water_gal"] = pm.wi_steam * pm.steam_gen.clip(lower=0)
+if os.environ.get("MONTHLY_WI") == "1":
+    _w = pd.Series(_wsm.reindex(list(zip(pm.plant_id_eia, pm.month))).values, index=pm.index)
+    pm["water_gal"] = _w.fillna(pm.wi_steam) * pm.steam_gen.clip(lower=0)
 HYDRO_EVAP_GAL_PER_MWH = 4491.0
 pm["water_hy_gal"] = pm.water_gal + np.where(pm.fc == "hydro", HYDRO_EVAP_GAL_PER_MWH * pm.gen.clip(lower=0), 0.0)
 pm["wsi"] = [r[f"wsi_{int(m):02d}"] for m, r in zip(pm.month, pm.to_dict("records"))]

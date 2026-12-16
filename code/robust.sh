@@ -22,4 +22,12 @@ python3 factors_icl.py 2023 >/dev/null 2>&1
 python3 sim.py 2023 TOWER 0.3 24 0.5 icl '{"marg_spec": "icl", "nboot": 0}' >/dev/null 2>&1
 # treated effluent counted as non-freshwater (separate output folder)
 ( export OUTDIR=$(cd ..; pwd)/out_reclaim RECLAIMED=zero; mkdir -p $OUTDIR; python3 build_plants.py 2023 >/dev/null 2>&1; python3 cems_ba_hourly.py 2023 >/dev/null 2>&1; python3 factors.py 2023 20 >/dev/null 2>&1; python3 sim.py 2023 TOWER 0.3 24 0.5 reclaim '{"nboot":20}' >/dev/null 2>&1 )
+# second-round review checks: regression controls, AVERT-style benchmark, joint day-block bootstrap
+python3 factors_ctl.py 2023 >/dev/null 2>&1
+python3 sim.py 2023 TOWER 0.3 24 0.5 ctl '{"marg_spec": "ctl", "nboot": 0}' >/dev/null 2>&1
+python3 avert_style.py 2023 > ../out/avert_style_2023.txt 2>&1
+( export OUTDIR_DB=$(cd ..; pwd)/out_dayblock; python3 dayblock.py 2023 200 >/dev/null 2>&1; OUTDIR=$OUTDIR_DB python3 sim.py 2023 TOWER 0.3 24 0.5 dayblock '{"nboot":200}' >/dev/null 2>&1 )
+# alternative stress indices (Aqueduct 4.0, AWARE; see download_data.sh) and monthly / withdrawal / net-generation runs
+bash altstress.sh
+bash morerun.sh
 echo ALLDONE
