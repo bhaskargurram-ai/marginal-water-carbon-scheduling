@@ -12,8 +12,13 @@ _cache = {}
 
 
 def load_factor_cube(Y, arch="TOWER", hydro=False, stress="pfister", marg_spec="gen", nboot=100,
-                     evap_mode="temp", sites=None):
-    key = (Y, arch, hydro, stress, marg_spec, nboot, evap_mode, tuple(sites) if sites else None)
+                     evap_mode="temp", sites=None, ba_map=None, arch_map=None, curtail=None):
+    # ba_map: {site: BA} uses another BA's average and marginal factors for a hub (stress test)
+    # arch_map: {site: archetype} overrides the cooling archetype for a hub
+    # curtail: {mr: [first_hour, last_hour, [seasons]]} sets marginal factors to zero in those
+    #          local hours (bound for curtailed renewables on the margin)
+    key = (Y, arch, hydro, stress, marg_spec, nboot, evap_mode, tuple(sites) if sites else None,
+           str(ba_map), str(arch_map), str(curtail))
     if key in _cache: return _cache[key]
     SI = SITES if sites is None else SITES[SITES.site.isin(sites)].reset_index(drop=True)
     idx = pd.date_range(f"{Y}-01-01", f"{Y}-12-31 23:00", freq="h")
@@ -28,16 +33,23 @@ def load_factor_cube(Y, arch="TOWER", hydro=False, stress="pfister", marg_spec="
     sfx = "_hy" if hydro else ""
     for s, st in SI.iterrows():
         w = read_isd(st.station, Y); twb = wet_bulb(w.tdb.values, w.tdp.values)
-        pue, dw = cooling(w.tdb.values, twb, arch, evap_frac_mode=evap_mode)   # L per kWh IT
+        _arch = (arch_map or {}).get(st.site, arch)
+        pue, dw = cooling(w.tdb.values, twb, _arch, evap_frac_mode=evap_mode)   # L per kWh IT
         dw = dw * 1000.0                                                        # L per MWh IT
-        a = avg[avg.ba == st.ba].drop(columns="ba").set_index("h").astype(float).reindex(idx).interpolate(limit_direction="both")
-        mr = "NWPOOL" if st.ba in NW else st.ba
+        _ba = (ba_map or {}).get(st.site, st.ba)
+        a = avg[avg.ba == _ba].drop(columns="ba").set_index("h").astype(float).reindex(idx).interpolate(limit_direction="both")
+        mr = "NWPOOL" if _ba in NW else _ba
         lt = idx.tz_localize("UTC").tz_convert(st.tz)
         mm = M[M.mr == mr].set_index(["season", "hod"])
         keys = list(zip([SEASON[m] for m in lt.month], lt.hour))
         sel = mm.reindex(keys)
         sfx2 = {"gen": "", "dem": "_dem", "netload": "_dem", "int": "_int"}[marg_spec]
-        mef, mwf, mswf = sel["mef_c" + sfx2].values, sel["mwf" + sfx2].values, sel["mswf" + sfx2].values
+        mef, mwf, mswf = sel["mef_c" + sfx2].values.copy(), sel["mwf" + sfx2].values.copy(), sel["mswf" + sfx2].values.copy()
+        zmask = np.zeros(T, bool)
+        if curtail and mr in curtail:
+            h0, h1, seas = curtail[mr]
+            zmask = np.array([(SEASON[m] in seas) and (h0 <= h <= h1) for m, h in zip(lt.month, lt.hour)])
+            mef[zmask] = 0; mwf[zmask] = 0; mswf[zmask] = 0
         if stress == "pfister":
             wsi_m = np.array([sb.loc[st.site, f"wsi_{m:02d}"] for m in range(1, 13)])
         elif stress == "bws":   # raw baseline-water-stress ratio capped at 1
@@ -45,7 +57,7 @@ def load_factor_cube(Y, arch="TOWER", hydro=False, stress="pfister", marg_spec="
         wsi = wsi_m[idx.month - 1]
         awf, aswf = a["awf" + sfx].values, a["aswf" + sfx].values
         if stress == "bws":
-            aswf = a["aswf_b"].values; mswf = sel["mswf_b"].values
+            aswf = a["aswf_b"].values; mswf = sel["mswf_b"].values.copy(); mswf[zmask] = 0
         out["pue"][s] = pue; out["energy"][s] = pue
         out["carbon_avg"][s] = pue * a.aef_c.values
         out["carbon_marg"][s] = pue * mef
@@ -59,6 +71,7 @@ def load_factor_cube(Y, arch="TOWER", hydro=False, stress="pfister", marg_spec="
         if nb:
             bc = np.stack(sel.boot_c.values)[:, :nb].T; bw = np.stack(sel.boot_w.values)[:, :nb].T
             bs = np.stack(sel.boot_sw.values)[:, :nb].T
+            bc[:, zmask] = 0; bw[:, zmask] = 0; bs[:, zmask] = 0
             boot["carbon"][:, s] = pue * bc; boot["water"][:, s] = pue * bw + dw; boot["scar"][:, s] = pue * bs + dw * wsi
     out["idx"] = idx; out["sites"] = SI
     if nb: out["boot"] = boot

@@ -10,4 +10,8 @@ python3 sim.py 2023 TOWER 0.3 24 0.5 evapconst '{"evap_mode": "const"}' >/dev/nu
 python3 sim.py 2024 TOWER 0.3 24 0.5 hydro '{"hydro": true}' >/dev/null 2>&1
 python3 analysis.py 2024 TOWER > ../out/analysis_2024.txt 2>&1
 python3 analysis.py 2023 ADIAB > ../out/analysis_2023_adiab.txt 2>&1
+# stress tests of the Phoenix penalty (paper: Table S5, last three rows)
+python3 sim.py 2023 TOWER 0.3 24 0.5 phxAZPS '{"ba_map": {"Phoenix": "AZPS"}, "nboot": 0}' >/dev/null 2>&1
+python3 sim.py 2023 TOWER 0.3 24 0.5 phxDRY '{"arch_map": {"Phoenix": "DRY"}, "nboot": 0}' >/dev/null 2>&1
+python3 sim.py 2023 TOWER 0.3 24 0.5 curtail '{"curtail": {"CISO": [9, 16, ["MAM", "JJA", "SON"]]}, "nboot": 0}' >/dev/null 2>&1
 echo ALLDONE

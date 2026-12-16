@@ -1,6 +1,6 @@
-"""Additional figures: fleet-composition Monte Carlo + AI workload mix (Fig. 6 new), AVERT validation (SI)."""
 import os as _os; WORK = _os.environ.get("MWC_WORK", _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..")))
-import sys; sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+"""Additional figures: fleet-composition Monte Carlo + AI workload mix (Fig. 6 new), AVERT validation (SI)."""
+import sys; sys.path.insert(0, WORK + "/code")
 from make_figs import *
 from scipy import stats
 
@@ -38,10 +38,10 @@ def fig_fleet():
         ax.barh(y + (k - 0.5) * h, vs, height=h - 0.04, color=col, label=f"{p}: Δ scarcity", zorder=2)
         ax.scatter(vc, y + (k - 0.5) * h, marker="|", s=60, color=INK, zorder=3, label="Δ CO₂ (consequential)" if k == 0 else None)
         for yy, v in zip(y + (k - 0.5) * h, vs):
-            ax.text(v + (1 if v > 0 else -1), yy, f"{v:+.0f}", va="center", ha="left" if v > 0 else "right", fontsize=5.8, color=INK)
+            ax.text(v + (1 if v > 0 else -1), yy, MINUS(f"{v:+.0f}"), va="center", ha="left" if v > 0 else "right", fontsize=6.0, color=INK)
     ax.axvline(0, color=AXIS, lw=0.7); ax.set_yticks(y); ax.set_yticklabels([c for c, _ in cls], fontsize=6.3); ax.invert_yaxis()
     ax.set_xlabel("% change vs no shifting"); ax.set_xlim(-50, 28); ax.grid(axis="y", visible=False)
-    ax.legend(fontsize=5.8, loc="upper left", bbox_to_anchor=(-0.05, -0.16), ncol=2); panel(ax, "b")
+    ax.legend(fontsize=6.0, loc="upper left", bbox_to_anchor=(-0.05, -0.16), ncol=2); panel(ax, "b")
     save(fig, "fig6_fleet_ai")
 
 def fig_avert():
@@ -50,7 +50,7 @@ def fig_avert():
     ax.scatter(v.avert, v.mef, s=18, color=BLUE, zorder=3)
     for r in v.itertuples():
         off = {"ERCO": (-4, 4), "SWPP": (3, -7), "MISO": (-4, 5)}.get(r.mr, (3, 2)); ha = "right" if r.mr in ("ERCO", "MISO") else "left"
-        ax.annotate(r.mr if r.mr != "NWPOOL" else "NW pool", (r.avert, r.mef), xytext=off, textcoords="offset points", fontsize=5.8, color=INK, ha=ha)
+        ax.annotate(r.mr if r.mr != "NWPOOL" else "NW pool", (r.avert, r.mef), xytext=off, textcoords="offset points", fontsize=6.0, color=INK, ha=ha)
     lim = [350, 850]; ax.plot(lim, lim, color=AXIS, lw=0.7, ls="-"); ax.set_xlim(lim); ax.set_ylim(lim)
     r = stats.pearsonr(v.avert, v.mef)
     ax.set_xlabel("EPA AVERT 2023 uniform-EE avoided CO₂\n(kg/MWh, retail, incl. T&D losses)"); ax.set_ylabel("This study: annual-mean MEF (kg/MWh, gross fossil)")
