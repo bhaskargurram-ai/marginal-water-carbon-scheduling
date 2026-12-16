@@ -19,7 +19,7 @@ for k, (col, yl) in enumerate([("scar", "Δ scarcity-weighted water (%)"), ("co2
     ax.axhline(0, color=mf.AXIS, lw=0.8, zorder=1); ax.set_xticks(range(2019, 2026))
     ax.set_xticklabels([str(y)[2:] if y not in (2019, 2025) else str(y) for y in range(2019, 2026)])
     ax.set_ylabel(yl); ax.yaxis.set_major_formatter(fmt); ax.grid(axis="x", visible=False)
-    ax.set_title(["Real AI workload traces, observed grid", "Real AI workload traces, observed grid"][k], fontsize=7, fontweight="normal")
+    ax.set_title("Trace-derived workloads, observed grid", fontsize=7, fontweight="normal")
     mf.panel(ax, "abc"[k])
 axs[0].set_ylim(-42, 24); axs[1].set_ylim(-8, 1.5)
 ax = axs[2]; yrs = [2024, 2030, 2035]; xs = np.arange(3)

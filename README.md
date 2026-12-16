@@ -4,7 +4,7 @@
 
 Code and data products for:
 
-> Gurram, B. *A Water-Scarcity Signal Keeps Carbon-Aware AI Computing from Shifting Water Use into Stressed Basins: Evidence from Marginal Carbon–Water Factors and Real Workload Traces.* Manuscript in preparation, 2026.
+> Gurram, B. *Carbon-Aware Scheduling of AI Computing Can Shift Water Use into Stressed Basins: Marginal Carbon–Water Factors and Trace-Driven Simulation.* Manuscript in preparation, 2026.
 
 The pipeline estimates hourly **marginal CO₂ (MEF), marginal water-consumption (MWF) and marginal scarcity-weighted water (MSWF) factors** for 18 US grid regions from public unit-level data, 2019–2025. It then audits carbon-, water- and scarcity-aware scheduling of flexible data-centre load at up to 21 US hubs under every accounting convention, driven by public AI workload traces (Azure LLM inference, Alibaba PAI GPU cluster), on the observed grid and on a projected 2030–2035 grid (NREL Cambium), and tests a simple operator rule. Everything runs on a CPU from open data.
 
@@ -27,6 +27,8 @@ The pipeline estimates hourly **marginal CO₂ (MEF), marginal water-consumption
 | `traces/trace_rules_table.csv` | Trace-driven outcomes by year (2019–2025) for C-avg, C-marg, S-marg and the operator rules |
 | `traces/cambium_table.csv` | Trace-driven outcomes on the NREL Cambium 2022 Mid-case grid (2024, 2030, 2035), two marginal-water routes |
 | `traces/trace_*.csv` | Per-run outputs (all policies and metrics), including trace sensitivities (`sens*`) |
+| `traces/trace_spec_table_2023.csv` | Specification, stress-index, cooling and fleet-size tests on the trace-driven fleet (Table S11) |
+| `dc/hub_weights_cbre.json` | Hub sizes anchored to the CBRE H2 2025 market inventory (sensitivity) |
 | `traces/hub_marginal_costs_2023.csv` | Mean marginal CO₂, water and scarcity-weighted cost per hub, used to choose the operator rule |
 
 Units: CO₂ kg/MWh; water L/MWh; scarcity-weighted water L-eq/MWh (Pfister WSI on WRI Aqueduct 3.0 monthly baseline water stress).

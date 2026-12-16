@@ -16,4 +16,15 @@ for yr in 2024 2030 2035; do for mg in srmer regr; do
   python3 trace_sim.py 2023 cambR${yr}${mg} "{$M,$RH,\"cambium\":{\"year\":$yr,\"marg\":\"$mg\"}}"; done; done
 SITE_W= python3 trace_sim.py 2023 sensEq "{$M}"
 SITE_W= HUBS= python3 trace_sim.py 2023 sens15 '{}'
-python3 trace_tables.py && python3 fig_traces.py
+# specification, stress, cooling and fleet tests on the headline fleet (2023)
+python3 factors_icl.py 2023; python3 factors_ctl.py 2023
+for S in '"marg_spec":"int"' '"marg_spec":"dem"' '"marg_spec":"icl"' '"marg_spec":"ctl"' '"stress":"bws"' '"hydro":true' '"arch":"ADIAB"' \
+  '"curtail":{"CISO":[9,16,["MAM","JJA","SON"]],"SRP":[9,16,["MAM","JJA","SON"]],"AZPS":[9,16,["MAM","JJA","SON"]]}'; do
+  t=$(echo $S | tr -dc 'a-zA-Z' | cut -c1-14); python3 trace_sim.py 2023 spec_$t "{$M,$S}"; done
+python3 trace_sim.py 2023 spec_archDRY "{$M,\"arch\":\"DRY\"}"
+bash altstress_ext.sh
+for S in aq40 aware; do STRESS_SRC=$S OUTDIR=$W/out_ext_$S python3 trace_sim.py 2023 spec_$S "{$M}"; cp $W/out_ext_$S/trace_spec_${S}_2023.csv $W/out_ext/; done
+SITE_W="$(cat $W/results/dc/hub_weights_cbre.json)"
+for Y in 2019 2020 2021 2022 2023 2024 2025; do SITE_W="$SITE_W" python3 trace_sim.py $Y cbre "{$M,$RH}"; done
+SITE_W="$SITE_W" python3 trace_sim.py 2023 cbre7 "{$M,\"rule_hubs\":[\"Phoenix\",\"Dallas\"],\"rule_q\":0.8,\"sites\":[\"N. Virginia\",\"Atlanta\",\"Dallas\",\"Chicago\",\"Phoenix\",\"Hillsboro OR\",\"Quincy WA\"]}"
+python3 trace_tables.py && python3 trace_spec_table.py && python3 fig_traces.py

@@ -5,7 +5,7 @@ scarcity-weighted water on changes in interconnection-wide EIA-930 demand, per s
 the hub region. Adds columns mef_c_icl, mwf_icl, mswf_icl to marg_factors_Y.pkl (marg_spec="icl")."""
 import os as _os; WORK = _os.environ.get("MWC_WORK", _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..")))
 import os, sys, numpy as np, pandas as pd, duckdb
-Y = int(sys.argv[1]); R = WORK; O = os.environ.get("OUTDIR", f"{R}/out")
+Y = int(sys.argv[1]); R = os.environ.get("MWC_WORK", WORK); O = os.environ.get("OUTDIR", f"{R}/out")
 NW = ["BPAT", "PGE", "PACW", "GCPD", "CHPD", "DOPD", "PSEI", "AVA", "SCL", "TPWR", "IPCO", "NWMT"]
 TZ = {"PJM": "America/New_York", "MISO": "America/Chicago", "ERCO": "America/Chicago", "SWPP": "America/Chicago",
       "SOCO": "America/New_York", "CISO": "America/Los_Angeles", "TVA": "America/Chicago", "DUK": "America/New_York",

@@ -28,10 +28,12 @@ RULE_HUBS = ex.pop("rule_hubs", ["Phoenix", "Albuquerque"])   # operator rule: a
 RULE_Q = ex.pop("rule_q", 0.9)   # operator rule: add no load in hub-hours above this fleet quantile of marginal scarcity
 PHASE = int(ex.pop("train_phase_h", 0))   # PAI time origin is relative; rotate to test phase
 ex.setdefault("nboot", 0)
-cube = load_factor_cube(Y, "TOWER", **ex)
+ARCH = ex.pop("arch", "TOWER")
+cube = load_factor_cube(Y, ARCH, **ex)
+cube = dict(cube); cube["scar_direct"] = cube["direct_water"] * cube["wsi_site"]; cube["scar_grid"] = cube["scar_marg"] - cube["scar_direct"]
 S, T = cube["carbon_avg"].shape
 idx = pd.date_range(f"{Y}-01-01", periods=T, freq="h", tz="UTC")
-sites = ex.get("sites") or list(SITES.site)
+sites = list(cube["sites"].site)   # cube order (SITES order), not the order given
 w = json.loads(os.environ.get("SITE_W", "{}")); wv = np.array([float(w.get(x, 1.0)) for x in sites])
 BV = 100.0 * wv / wv.mean()
 
@@ -72,7 +74,7 @@ def greedy_windows(cost, Bm, cap, alpha, win, mode):
 CLASSES = [("train", u_train, f_train, 24, "spatiotemporal"), ("batch", u_batch, 0.5, 24, "spatiotemporal"),
            ("inter", u_int, IFLEX, 1, "spatial")]
 POL = {"C-avg": "carbon_avg", "C-marg": "carbon_marg", "W-avg": "water_avg", "S-site": "scar_site", "S-avg": "scar_avg", "S-marg": "scar_marg"}
-MET = ["carbon_avg", "carbon_marg", "water_avg", "water_marg", "scar_site", "scar_avg", "scar_marg"]
+MET = ["carbon_avg", "carbon_marg", "water_avg", "water_marg", "scar_site", "scar_avg", "scar_marg", "scar_direct", "scar_grid"]
 # operator rules: carbon-marginal scheduling with a no-added-load mask
 mask_hub = np.zeros((S, T), bool); mask_hub[[sites.index(h) for h in RULE_HUBS if h in sites]] = True
 mask_hour = cube["scar_marg"] > np.quantile(cube["scar_marg"], RULE_Q)
@@ -94,8 +96,10 @@ for p in list(POL) + list(RULES):
     r = dict(year=Y, tag=TAG, policy=p, f_train=f_train, interactive_flex=IFLEX, idle=IDLE, head=HEAD)
     for m in MET:
         tot = sum(float((cube[m] * Xs[(c[0], p)]).sum()) for c in CLASSES)
-        r[f"d_{m}"] = 100 * (tot - base_tot[m]) / base_tot[m]
+        r[f"d_{m}"] = 100 * (tot - base_tot[m]) / base_tot[m] if base_tot[m] else float("nan")
+        if m in ("scar_direct", "scar_grid"):   # contribution to the change in total scarcity (percentage points)
+            r[f"c_{m}"] = 100 * (tot - base_tot[m]) / base_tot["scar_marg"]
     rows.append(r)
 df = pd.DataFrame(rows); df["extra"] = json.dumps(ex)
 df.to_csv(f"{O}/trace_{TAG}_{Y}.csv", index=False)
-print(f"f_train={f_train:.3f}"); print(df[["policy", "d_carbon_avg", "d_carbon_marg", "d_water_marg", "d_scar_site", "d_scar_marg"]].round(2).to_string())
+print(f"f_train={f_train:.3f}"); print(df[["policy", "d_carbon_avg", "d_carbon_marg", "d_water_marg", "d_scar_site", "d_scar_marg", "c_scar_direct", "c_scar_grid"]].round(2).to_string())

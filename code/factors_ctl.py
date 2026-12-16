@@ -10,7 +10,7 @@ NW = ["BPAT", "PGE", "PACW", "GCPD", "CHPD", "DOPD", "PSEI", "AVA", "SCL", "TPWR
 TZ = {"PJM": "America/New_York", "MISO": "America/Chicago", "ERCO": "America/Chicago", "SWPP": "America/Chicago",
       "SOCO": "America/New_York", "CISO": "America/Los_Angeles", "TVA": "America/Chicago", "DUK": "America/New_York",
       "SRP": "America/Phoenix", "AZPS": "America/Phoenix", "NEVP": "America/Los_Angeles", "PACE": "America/Denver",
-      "NWPOOL": "America/Los_Angeles", "NYIS": "America/New_York", "ISNE": "America/New_York", "PSCO": "America/Denver"}
+      "NWPOOL": "America/Los_Angeles", "NYIS": "America/New_York", "ISNE": "America/New_York", "PSCO": "America/Denver", "PNM": "America/Denver", "WACM": "America/Denver"}
 SEASON = {12: "DJF", 1: "DJF", 2: "DJF", 3: "MAM", 4: "MAM", 5: "MAM", 6: "JJA", 7: "JJA", 8: "JJA", 9: "SON", 10: "SON", 11: "SON"}
 mreg = lambda b: "NWPOOL" if b in NW else b
 con = duckdb.connect()
