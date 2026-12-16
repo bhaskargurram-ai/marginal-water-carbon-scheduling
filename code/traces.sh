@@ -1,0 +1,19 @@
+#!/bin/bash
+W=${MWC_WORK:-$(cd "$(dirname "$0")/.." && pwd)}
+# Trace-driven scheduling (Azure LLM inference + Alibaba PAI), operator rules, sensitivities and NREL Cambium future grid.
+set -e
+cd $W/code
+export HUBS=ext OUTDIR=$W/out_ext SITE_W="$(cat $W/results/dc/hub_weights_osm.json)"
+M='"ba_mix":{"Phoenix":{"SRP":0.57,"AZPS":0.43}}'; RH='"rule_hubs":["Phoenix","Albuquerque","Denver","Dallas"],"rule_q":0.8'
+for Y in 2019 2020 2021 2022 2023 2024 2025; do
+  python3 trace_sim.py $Y traceW "{$M}"            # rule defaults: Phoenix + Albuquerque, top-10% hours
+  python3 trace_sim.py $Y rule4q80 "{$M,$RH}"      # rule chosen on 2023: four hubs, top-20% hours
+done
+i=0; for S in '"interactive_flex":0.5' '"idle":0.2' '"idle":0.6' '"head":0.5' '"head":0.1' '"train_phase_h":6' '"train_phase_h":12' \
+  '"train_phase_h":18' '"train_cut_h":6' '"shares":{"train":0.6,"batch":0.1,"inter":0.3}' '"shares":{"train":0.2,"batch":0.2,"inter":0.6}'; do
+  i=$((i+1)); python3 trace_sim.py 2023 sens$i "{$M,$S}"; done
+for yr in 2024 2030 2035; do for mg in srmer regr; do
+  python3 trace_sim.py 2023 cambR${yr}${mg} "{$M,$RH,\"cambium\":{\"year\":$yr,\"marg\":\"$mg\"}}"; done; done
+SITE_W= python3 trace_sim.py 2023 sensEq "{$M}"
+SITE_W= HUBS= python3 trace_sim.py 2023 sens15 '{}'
+python3 trace_tables.py && python3 fig_traces.py

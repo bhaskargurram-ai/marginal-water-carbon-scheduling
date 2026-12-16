@@ -4,9 +4,9 @@
 
 Code and data products for:
 
-> Gurram, B. *Carbon-Aware Scheduling of AI Computing Shifts Water-Scarcity Impacts into Stressed Basins Unless Carbon and Water Share One Marginal Accounting Boundary.* Manuscript submitted, 2026.
+> Gurram, B. *A Water-Scarcity Signal Keeps Carbon-Aware AI Computing from Shifting Water Use into Stressed Basins: Evidence from Marginal Carbon–Water Factors and Real Workload Traces.* Manuscript in preparation, 2026.
 
-The pipeline estimates hourly **marginal CO₂ (MEF), marginal water-consumption (MWF) and marginal scarcity-weighted water (MSWF) factors** for 16 US grid regions from public unit-level data. It then audits carbon-, water- and scarcity-aware scheduling of flexible data-centre load at 15 US hubs under every accounting convention. Everything runs on a CPU from open data.
+The pipeline estimates hourly **marginal CO₂ (MEF), marginal water-consumption (MWF) and marginal scarcity-weighted water (MSWF) factors** for 18 US grid regions from public unit-level data, 2019–2025. It then audits carbon-, water- and scarcity-aware scheduling of flexible data-centre load at up to 21 US hubs under every accounting convention, driven by public AI workload traces (Azure LLM inference, Alibaba PAI GPU cluster), on the observed grid and on a projected 2030–2035 grid (NREL Cambium), and tests a simple operator rule. Everything runs on a CPU from open data.
 
 ## Data products (`results/`)
 | File | Contents |
@@ -24,6 +24,10 @@ The pipeline estimates hourly **marginal CO₂ (MEF), marginal water-consumption
 | `multiyear/leave_one_hub_out_2023_weighted_fleet.csv` | Leave-one-hub-out for the capacity-weighted 21-hub fleet |
 | `dc/phx_dc_utility_assign.csv` | Phoenix-area data centers (OpenStreetMap, ODbL) with SRP/APS assignment and footprint proxy |
 | `dc/hub_footprint_osm.json`, `dc/hub_weights_osm.json` | Data-center footprint within 50 km of each hub, used as hub sizes |
+| `traces/trace_rules_table.csv` | Trace-driven outcomes by year (2019–2025) for C-avg, C-marg, S-marg and the operator rules |
+| `traces/cambium_table.csv` | Trace-driven outcomes on the NREL Cambium 2022 Mid-case grid (2024, 2030, 2035), two marginal-water routes |
+| `traces/trace_*.csv` | Per-run outputs (all policies and metrics), including trace sensitivities (`sens*`) |
+| `traces/hub_marginal_costs_2023.csv` | Mean marginal CO₂, water and scarcity-weighted cost per hub, used to choose the operator rule |
 
 Units: CO₂ kg/MWh; water L/MWh; scarcity-weighted water L-eq/MWh (Pfister WSI on WRI Aqueduct 3.0 monthly baseline water stress).
 
@@ -47,6 +51,8 @@ mkdir -p $MWC_WORK/out_ext; bash multiyear.sh 2019 2020 2021 2022 2023 2024 2025
 export HUBS=ext OUTDIR=$MWC_WORK/out_ext SITE_W="$(cat $MWC_WORK/results/dc/hub_weights_osm.json)"
 for Y in 2019 2020 2021 2022 2023 2024 2025; do python sim.py $Y TOWER 0.3 24 0.5 extWMIX57 '{"nboot":0,"ba_mix":{"Phoenix":{"SRP":0.57,"AZPS":0.43}}}'; done
 python loho_ext.py 2023; python fig_years.py
+# real AI workload traces, operator rules, sensitivities and the Cambium future grid
+unset HUBS OUTDIR SITE_W; python trace_prep.py; bash traces.sh
 ```
 `SITE_W` sizes hubs by mapped data-center footprint (total load unchanged); `ba_mix` splits the Phoenix hub between SRP and AZPS as located facilities indicate. From July 2024 EIA-930 reports hydropower, wind and solar under new source labels; `factors.py` maps them to the earlier categories.
 On four CPU cores the main pipeline takes about 30 minutes, most of it spent downloading and aggregating the CEMS data.
@@ -58,6 +64,8 @@ On four CPU cores the main pipeline takes about 30 minutes, most of it spent dow
 - `sites.py`: hubs, NOAA weather, wet bulb and cooling archetypes (tower, adiabatic, dry)
 - `factors_lib.py`, `sim.py`: cost cubes, exact greedy scheduler, evaluation under all conventions
 - `mc_fleet.py`, `loo.py`, `concentration.py`: fleet-composition analyses
+- `trace_prep.py`, `trace_sim.py`, `traces.sh`, `trace_tables.py`, `fig_traces.py`: trace-driven scheduling (Azure, Alibaba), operator rules and sensitivities
+- `cambium.py`: future-grid factors from NREL Cambium (marginal-rate and regression routes); `remote_zip.py` reads members of a remote ZIP by HTTP range
 
 ## License
-Code: MIT. The derived data in `results/` are released under CC BY 4.0. Input data remain under their providers' terms (EIA, EPA, WRI, NOAA, Catalyst Cooperative PUDL).
+Code: MIT. The derived data in `results/` are released under CC BY 4.0. Input data remain under their providers' terms (EIA, EPA, WRI, NOAA, Catalyst Cooperative PUDL, Microsoft Azure Public Dataset, Alibaba Cluster Data, NREL Cambium); the raw traces are not redistributed here.

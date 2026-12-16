@@ -12,7 +12,7 @@ _cache = {}
 
 
 def load_factor_cube(Y, arch="TOWER", hydro=False, stress="pfister", marg_spec="gen", nboot=100,
-                     evap_mode="temp", sites=None, ba_map=None, arch_map=None, curtail=None, ba_mix=None):
+                     evap_mode="temp", sites=None, ba_map=None, arch_map=None, curtail=None, ba_mix=None, cambium=None):
     # ba_mix: {site: {BA: weight}} blends the average and marginal factors of several BAs for a hub
     #         (hub load split between utilities; point estimates only, nboot must be 0)
     # ba_map: {site: BA} uses another BA's average and marginal factors for a hub (stress test)
@@ -20,7 +20,7 @@ def load_factor_cube(Y, arch="TOWER", hydro=False, stress="pfister", marg_spec="
     # curtail: {mr: [first_hour, last_hour, [seasons]]} sets marginal factors to zero in those
     #          local hours (bound for curtailed renewables on the margin)
     key = (Y, arch, hydro, stress, marg_spec, nboot, evap_mode, tuple(sites) if sites else None,
-           str(ba_map), str(arch_map), str(curtail), str(ba_mix))
+           str(ba_map), str(arch_map), str(curtail), str(ba_mix), str(cambium))
     if key in _cache: return _cache[key]
     SI = SITES if sites is None else SITES[SITES.site.isin(sites)].reset_index(drop=True)
     idx = pd.date_range(f"{Y}-01-01", f"{Y}-12-31 23:00", freq="h")
@@ -87,6 +87,10 @@ def load_factor_cube(Y, arch="TOWER", hydro=False, stress="pfister", marg_spec="
             bc[:, zmask] = 0; bw[:, zmask] = 0; bs[:, zmask] = 0
             bc = bc * _gl; bw = bw * _gl; bs = bs * _gl
             boot["carbon"][:, s] = pue * bc; boot["water"][:, s] = pue * bw + dw; boot["scar"][:, s] = pue * bs + dw * wsi
+    if cambium:   # future grid (NREL Cambium) in place of the base-year grid; base-year weather and cooling
+        assert not nb, "cambium supports point estimates only"
+        from cambium import apply_cambium
+        apply_cambium(out, SI, cambium, ba_mix, pd.read_parquet(f"{O}/ba_fuel_month_{Y}.parquet"))
     out["idx"] = idx; out["sites"] = SI
     if nb: out["boot"] = boot
     _cache[key] = out
