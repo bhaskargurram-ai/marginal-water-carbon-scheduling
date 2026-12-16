@@ -27,7 +27,9 @@ The pipeline estimates hourly **marginal CO₂ (MEF), marginal water-consumption
 | `traces/trace_rules_table.csv` | Trace-driven outcomes by year (2019–2025) for C-avg, C-marg, S-marg and the operator rules |
 | `traces/cambium_table.csv` | Trace-driven outcomes on the NREL Cambium 2022 Mid-case grid (2024, 2030, 2035), two marginal-water routes |
 | `traces/trace_*.csv` | Per-run outputs (all policies and metrics), including trace sensitivities (`sens*`) |
-| `traces/trace_spec_table_2023.csv` | Specification, stress-index, cooling and fleet-size tests on the trace-driven fleet (Table S11) |
+| `traces/trace_spec_table_2023.csv` | Specification, stress-index, cooling and fleet-size tests on the trace-driven fleet (Table S4) |
+| `traces/trace_*_hubcontrib.csv` | Each hub's contribution (percentage points) to the change in scarcity-weighted water, by policy, with the hub's load change (Table S5) |
+| `traces/dry_fleet_table.csv` | Dry-cooled fleet by year: C-marg as reported by site-basin accounting, S-site vs S-marg, and hubs to avoid chosen on marginal vs site-basin cost (Table S6) |
 | `dc/hub_weights_cbre.json` | Hub sizes anchored to the CBRE H2 2025 market inventory (sensitivity) |
 | `traces/hub_marginal_costs_2023.csv` | Mean marginal CO₂, water and scarcity-weighted cost per hub, used to choose the operator rule |
 

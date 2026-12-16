@@ -34,7 +34,7 @@ cube = dict(cube); cube["scar_direct"] = cube["direct_water"] * cube["wsi_site"]
 S, T = cube["carbon_avg"].shape
 idx = pd.date_range(f"{Y}-01-01", periods=T, freq="h", tz="UTC")
 sites = list(cube["sites"].site)   # cube order (SITES order), not the order given
-w = json.loads(os.environ.get("SITE_W", "{}")); wv = np.array([float(w.get(x, 1.0)) for x in sites])
+w = json.loads(os.environ.get("SITE_W") or "{}"); wv = np.array([float(w.get(x, 1.0)) for x in sites])
 BV = 100.0 * wv / wv.mean()
 
 # ---- training shape and deferrable share from the Alibaba PAI trace
@@ -100,6 +100,15 @@ for p in list(POL) + list(RULES):
         if m in ("scar_direct", "scar_grid"):   # contribution to the change in total scarcity (percentage points)
             r[f"c_{m}"] = 100 * (tot - base_tot[m]) / base_tot["scar_marg"]
     rows.append(r)
+# hub-level contributions (percentage points of the fleet change in scarcity-weighted water) and load change
+hc = []
+for p in ["C-avg", "C-marg", "S-site", "S-marg", "R-hub"]:
+    Xp = sum(Xs[(c[0], p)] for c in CLASSES); X0 = sum(SHARES[c[0]] * BV[:, None] * c[1][None, :] for c in CLASSES)
+    for i, h in enumerate(sites):
+        hc.append(dict(policy=p, site=h, c_scar=100 * float((cube["scar_marg"][i] * (Xp[i] - X0[i])).sum()) / base_tot["scar_marg"],
+                       c_scar_direct=100 * float((cube["scar_direct"][i] * (Xp[i] - X0[i])).sum()) / base_tot["scar_marg"],
+                       d_load=100 * float((Xp[i] - X0[i]).sum() / X0[i].sum())))
+pd.DataFrame(hc).to_csv(f"{O}/trace_{TAG}_{Y}_hubcontrib.csv", index=False)
 df = pd.DataFrame(rows); df["extra"] = json.dumps(ex)
 df.to_csv(f"{O}/trace_{TAG}_{Y}.csv", index=False)
 print(f"f_train={f_train:.3f}"); print(df[["policy", "d_carbon_avg", "d_carbon_marg", "d_water_marg", "d_scar_site", "d_scar_marg", "c_scar_direct", "c_scar_grid"]].round(2).to_string())

@@ -18,6 +18,7 @@ SITE_W= python3 trace_sim.py 2023 sensEq "{$M}"
 SITE_W= HUBS= python3 trace_sim.py 2023 sens15 '{}'
 # specification, stress, cooling and fleet tests on the headline fleet (2023)
 python3 factors_icl.py 2023; python3 factors_ctl.py 2023
+SITE_W= HUBS= python3 trace_sim.py 2023 sens15icl '{"marg_spec":"icl"}'
 for S in '"marg_spec":"int"' '"marg_spec":"dem"' '"marg_spec":"icl"' '"marg_spec":"ctl"' '"stress":"bws"' '"hydro":true' '"arch":"ADIAB"' \
   '"curtail":{"CISO":[9,16,["MAM","JJA","SON"]],"SRP":[9,16,["MAM","JJA","SON"]],"AZPS":[9,16,["MAM","JJA","SON"]]}'; do
   t=$(echo $S | tr -dc 'a-zA-Z' | cut -c1-14); python3 trace_sim.py 2023 spec_$t "{$M,$S}"; done
@@ -28,3 +29,9 @@ SITE_W="$(cat $W/results/dc/hub_weights_cbre.json)"
 for Y in 2019 2020 2021 2022 2023 2024 2025; do SITE_W="$SITE_W" python3 trace_sim.py $Y cbre "{$M,$RH}"; done
 SITE_W="$SITE_W" python3 trace_sim.py 2023 cbre7 "{$M,\"rule_hubs\":[\"Phoenix\",\"Dallas\"],\"rule_q\":0.8,\"sites\":[\"N. Virginia\",\"Atlanta\",\"Dallas\",\"Chicago\",\"Phoenix\",\"Hillsboro OR\",\"Quincy WA\"]}"
 python3 trace_tables.py && python3 trace_spec_table.py && python3 fig_traces.py
+SITE_W="$(cat $W/results/dc/hub_weights_osm.json)"
+# Dry-cooled fleet: hubs to avoid chosen on 2023 marginal (Phoenix, Denver, Albuquerque, Cheyenne) vs site-basin cost (Phoenix, Denver, Cheyenne, Dallas)
+for Y in 2019 2020 2021 2022 2023 2024 2025; do
+  python3 trace_sim.py $Y dryRuleMarg "{$M,\"nboot\":0,\"arch\":\"DRY\",\"rule_hubs\":[\"Phoenix\",\"Denver\",\"Albuquerque\",\"Cheyenne\"]}"
+  python3 trace_sim.py $Y dryRuleSite "{$M,\"nboot\":0,\"arch\":\"DRY\",\"rule_hubs\":[\"Phoenix\",\"Denver\",\"Cheyenne\",\"Dallas\"]}"; done
+python3 dry_table.py

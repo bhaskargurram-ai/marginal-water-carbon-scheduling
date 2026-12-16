@@ -24,7 +24,7 @@ def setup(Y, ARCH="TOWER", alpha=0.3, win=24, head=0.5, **extra):
     cube = load_factor_cube(Y, ARCH, **extra); S, T = cube["carbon_avg"].shape
     global BV
     sites = list(cube["sites"].site)   # cube order
-    w = json.loads(os.environ.get("SITE_W", "{}"))   # optional hub capacity weights {site: weight}
+    w = json.loads(os.environ.get("SITE_W") or "{}")   # optional hub capacity weights {site: weight}
     wv = np.array([float(w.get(x, 1.0)) for x in sites]); BV = B * wv / wv.mean()   # total load preserved
     return cube
 
