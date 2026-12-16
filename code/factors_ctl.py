@@ -5,7 +5,7 @@ region's wind plus solar generation and in its net interchange (EIA-930) as addi
 dX = b dG + g1 dVRE + g2 dINT + a. The coefficient b is stored as mef_c_ctl, mwf_ctl, mswf_ctl."""
 import os as _os; WORK = _os.environ.get("MWC_WORK", _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..")))
 import os, sys, numpy as np, pandas as pd, duckdb
-Y = int(sys.argv[1]); R = WORK; O = os.environ.get("OUTDIR", f"{R}/out")
+Y = int(sys.argv[1]); R = os.environ.get("MWC_WORK", WORK); O = os.environ.get("OUTDIR", f"{R}/out")
 NW = ["BPAT", "PGE", "PACW", "GCPD", "CHPD", "DOPD", "PSEI", "AVA", "SCL", "TPWR", "IPCO", "NWMT"]
 TZ = {"PJM": "America/New_York", "MISO": "America/Chicago", "ERCO": "America/Chicago", "SWPP": "America/Chicago",
       "SOCO": "America/New_York", "CISO": "America/Los_Angeles", "TVA": "America/Chicago", "DUK": "America/New_York",
@@ -22,7 +22,7 @@ ic["mr"] = ic.ba.map(mreg); ic = ic.groupby(["mr", "h"]).ni.sum().reset_index()
 ws = con.execute(f"""SELECT balancing_authority_code_eia AS ba, datetime_utc AS h,
         sum(coalesce(net_generation_adjusted_mwh, net_generation_reported_mwh)) AS vre
         FROM '{R}/data/pudl/core_eia930__hourly_net_generation_by_energy_source.parquet'
-        WHERE year(datetime_utc)={Y} AND generation_energy_source IN ('wind','solar') GROUP BY 1,2""").df()
+        WHERE year(datetime_utc)={Y} AND generation_energy_source IN ('wind','solar','wind_w_integrated_battery_storage','wind_wo_integrated_battery_storage','solar_w_integrated_battery_storage','solar_wo_integrated_battery_storage') GROUP BY 1,2""").df()
 ws["mr"] = ws.ba.map(mreg); ws = ws.groupby(["mr", "h"]).vre.sum().reset_index()
 M = pd.read_pickle(f"{O}/marg_factors_{Y}.pkl")
 for c in ["mef_c_ctl", "mwf_ctl", "mswf_ctl"]: M[c] = np.nan

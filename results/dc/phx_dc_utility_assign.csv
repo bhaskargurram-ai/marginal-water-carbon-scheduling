@@ -1,0 +1,62 @@
+osm_id,name,lat,lon,major,util,per_m,area_proxy_m2,util_final,source
+7557854384,OptimumHQ,33.3804149,-111.7526684,0,SRP,,,SRP,HIFLD retail territory point-in-polygon
+7557868585,The Chatfield Group,33.380601,-111.7528888,0,SRP,,,SRP,HIFLD retail territory point-in-polygon
+7578821329,All About Serving Process Server,33.3199157,-111.809686,0,SRP,,,SRP,HIFLD retail territory point-in-polygon
+7737996606,Emailage,33.302965,-111.8405386,0,SRP,,,SRP,HIFLD retail territory point-in-polygon
+7821940847,Alliance Technology,33.3799862,-111.728405,0,SRP,,,SRP,HIFLD retail territory point-in-polygon
+10796113031,VaultLogix,33.627367,-111.9017033,0,APS,,,APS,HIFLD retail territory point-in-polygon
+10796113033,Profit Finder Pro Software,33.6272477,-111.9020476,0,APS,,,APS,HIFLD retail territory point-in-polygon
+10798644674,DataPro USA Web Development,33.6116624,-111.9139825,0,APS,,,APS,HIFLD retail territory point-in-polygon
+10938672218,K-Motion Interactive,33.6344843,-111.8843457,0,APS,,,APS,HIFLD retail territory point-in-polygon
+11018926315,Iron Mountain AZS-1,33.6446663,-111.8960985,1,APS,,,APS,HIFLD retail territory point-in-polygon
+11113161710,Accelera Data Systems,33.6647455,-112.1117142,0,APS,,,APS,HIFLD retail territory point-in-polygon
+11938614120,Alembic Computer Services,33.4051307,-111.9773353,0,SRP,,,SRP,HIFLD retail territory point-in-polygon
+11938631189,J-Curve Technologies,33.4131856,-111.9711539,0,SRP,,,SRP,HIFLD retail territory point-in-polygon
+13019681063,Comarch,33.3566787,-111.6352356,1,SRP,,,SRP,HIFLD retail territory point-in-polygon
+131891022,Iron Mountain Records Storage,33.42038,-112.0413257,0,APS,485.321,14721.0295650625,APS,HIFLD retail territory point-in-polygon
+151179323,Lumen,33.494309,-112.0707916,1,APS,218.536,2984.873956,APS,HIFLD retail territory point-in-polygon
+152163711,L3Harris Technologies,33.3053366,-111.6716904,0,SRP,172.382,1857.22212025,SRP,HIFLD retail territory point-in-polygon
+152163722,AZ Labs,33.3062801,-111.6717217,0,SRP,256.339,4106.8551825625,SRP,HIFLD retail territory point-in-polygon
+155739337,Aligned Energy Data Center,33.6590546,-112.1111595,1,APS,1034.217,66850.30019306252,APS,HIFLD retail territory point-in-polygon
+157362579,Flexential Deer Valley,33.6846775,-112.0983398,1,APS,414.799,10753.6381500625,APS,HIFLD retail territory point-in-polygon
+210917861,Data Storage Centers,33.4216928,-112.0343031,1,APS,239.862,3595.86119025,APS,HIFLD retail territory point-in-polygon
+220014929,EdgeConneX Tempe,33.3955466,-111.9700881,1,SRP,405.465,10275.1166390625,SRP,HIFLD retail territory point-in-polygon
+220518160,Digital Realty Tempe,33.3446197,-111.8992189,1,SRP,359.725,8087.629726562501,SRP,HIFLD retail territory point-in-polygon
+244490839,PhoenixNAP,33.416077,-112.0094718,1,SRP,400.685,10034.2793265625,SRP?,HIFLD retail territory point-in-polygon
+290307022,Cogent Data Center,33.4002195,-112.0478786,1,SRP,298.983,5586.9271430625,SRP?,HIFLD retail territory point-in-polygon
+300952513,Digital Realty PHX15,33.2749228,-111.8866379,1,SRP,873.939,47735.585982562494,SRP,HIFLD retail territory point-in-polygon
+300959969,H5 Phoenix,33.2769993,-111.8858906,1,SRP,441.282,12170.61272025,SRP,HIFLD retail territory point-in-polygon
+300959970,CyrusOne PHX1,33.2708761,-111.8819478,1,SRP,625.533,24455.7208805625,SRP,HIFLD retail territory point-in-polygon
+300974499,Apple Mesa,33.3470334,-111.6041418,1,SRP,1540.817,148382.3142180625,SRP,HIFLD retail territory point-in-polygon
+468707940,Stream PHX-1,33.4194907,-112.3599883,1,SRP,860.966,46328.90332225,APS,APS FERC largest-customer list (via NPM 2026) / co-located campus
+530982335,GoDaddy Gilbert,33.3619309,-111.8392899,1,SRP,462.348,13360.354569,SRP,HIFLD retail territory point-in-polygon
+543117031,Centersquare PHX1 Mesa,33.4212542,-111.8590191,1,SRP,400.505,10025.2659390625,SRP,HIFLD retail territory point-in-polygon
+685011021,Iron Mountain AZP-2,33.4521575,-111.9772945,1,SRP,815.477,41562.671095562495,APS,APS FERC largest-customer list (via NPM 2026) / co-located campus
+781370600,CyrusOne PHX6,33.2676353,-111.8824933,1,SRP,460.116,13231.670841,SRP,HIFLD retail territory point-in-polygon
+795384117,Microsoft PHX-10,33.4079462,-112.3648297,1,SRP,901.043,50742.4054905625,APS,APS FERC largest-customer list (via NPM 2026) / co-located campus
+808979618,EdgeCore Mesa,33.3441489,-111.619588,1,SRP,434.319,11789.5621100625,SRP,HIFLD retail territory point-in-polygon
+828228235,StrongMind,33.3426083,-111.8409621,0,SRP,197.588,2440.063609,SRP,HIFLD retail territory point-in-polygon
+836947535,Myndshift Technologies,33.4754208,-111.7191652,0,SRP,188.029,2209.6815525625,SRP,HIFLD retail territory point-in-polygon
+938592711,unnamed Goodyear,33.4393768,-112.377048,1,APS,1028.721,66141.6809900625,APS,HIFLD retail territory point-in-polygon
+940821791,Omnis Network,33.3944358,-111.9525168,0,SRP,174.959,1913.1657300625,SRP,HIFLD retail territory point-in-polygon
+952157194,1GServers,33.3965617,-112.0001645,1,SRP,164.195,1684.9998765624998,SRP?,HIFLD retail territory point-in-polygon
+977653854,CyrusOne PHX7,33.2663809,-111.8818702,1,SRP,551.333,18998.004805562497,SRP,HIFLD retail territory point-in-polygon
+977653858,CyrusOne PHX4,33.268778,-111.8825216,1,SRP,462.69,13380.12725625,SRP,HIFLD retail territory point-in-polygon
+977653859,CyrusOne PHX5,33.2697268,-111.8815437,1,SRP,417.21,10879.01150625,SRP,HIFLD retail territory point-in-polygon
+1015704066,EdgeConneX PHX02,33.3520091,-111.6475291,1,SRP,1047.41,68566.73175625001,SRP,HIFLD retail territory point-in-polygon
+1052182309,4010 Data Center,33.4933506,-112.0705502,1,APS,922.299,53164.7153375625,APS,HIFLD retail territory point-in-polygon
+1091128478,Microsoft PHX-11,33.4090306,-112.3648272,1,SRP,899.41,50558.64675625,APS,APS FERC largest-customer list (via NPM 2026) / co-located campus
+1132632705,QTS Phoenix A,33.4608806,-111.9971562,1,SRP,685.54,29372.818224999995,SRP?,HIFLD retail territory point-in-polygon
+1227682824,CyrusOne PHX8,33.266349,-111.883301,1,SRP,520.383,16924.9041680625,SRP,HIFLD retail territory point-in-polygon
+1227684019,CyrusOne PHX3,33.271917,-111.8816145,1,SRP,483.99,14640.39500625,SRP,HIFLD retail territory point-in-polygon
+1227684020,CyrusOne PHX4b,33.2718119,-111.8832479,0,SRP,526.531,17327.180872562498,SRP,HIFLD retail territory point-in-polygon
+1283734104,Vantage Goodyear,33.4463027,-112.3738867,1,APS,616.69,23769.159756250003,APS,HIFLD retail territory point-in-polygon
+1315636714,QTS Phoenix B,33.4646803,-111.9975601,1,SRP,692.06,29934.190224999995,SRP?,HIFLD retail territory point-in-polygon
+1357825755,Iron Mountain AZP-1,33.4547261,-111.9762182,1,SRP,1397.084,121990.231441,APS,APS FERC largest-customer list (via NPM 2026) / co-located campus
+1372772726,unnamed Mesa,33.3531912,-111.6780726,1,SRP,751.482,35295.324770249994,SRP,HIFLD retail territory point-in-polygon
+1456975947,unnamed Mesa E1,33.3471979,-111.6324603,1,SRP,1784.659,199062.9841425625,SRP,HIFLD retail territory point-in-polygon
+1456975948,unnamed Mesa E2,33.3463331,-111.6289144,1,SRP,1784.674,199066.33039225,SRP,HIFLD retail territory point-in-polygon
+1456975949,unnamed Mesa E3,33.347189,-111.6257923,1,SRP,987.965,61004.677576562506,SRP,HIFLD retail territory point-in-polygon
+1532070752,Microsoft PHX-12,33.4102344,-112.3648662,1,SRP,901.594,50804.48380225,APS,APS FERC largest-customer list (via NPM 2026) / co-located campus
+1532070753,Microsoft PHX-13,33.4115438,-112.3648536,1,SRP,901.583,50803.244118062496,APS,APS FERC largest-customer list (via NPM 2026) / co-located campus
+1532070754,Microsoft PHX-14,33.4127955,-112.3648636,1,SRP,901.56,50800.65209999999,APS,APS FERC largest-customer list (via NPM 2026) / co-located campus

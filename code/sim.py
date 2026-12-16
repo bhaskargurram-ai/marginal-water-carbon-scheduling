@@ -22,6 +22,10 @@ def setup(Y, ARCH="TOWER", alpha=0.3, win=24, head=0.5, **extra):
     ALPHA, WIN, HEAD = alpha, win, head
     extra = dict(extra); FORECAST = extra.pop("forecast", None)
     cube = load_factor_cube(Y, ARCH, **extra); S, T = cube["carbon_avg"].shape
+    global BV
+    sites = extra.get("sites") or list(SITES.site)
+    w = json.loads(os.environ.get("SITE_W", "{}"))   # optional hub capacity weights {site: weight}
+    wv = np.array([float(w.get(x, 1.0)) for x in sites]); BV = B * wv / wv.mean()   # total load preserved
     return cube
 
 METRICS = ["carbon_avg", "carbon_marg", "water_avg", "water_marg", "direct_water", "scar_site", "scar_avg",
@@ -41,22 +45,23 @@ def greedy(cost, base, cap, flex):
 
 
 def schedule(cost, mode):
-    floor = B * (1 - ALPHA); cap = B * (1 + HEAD)
-    X = np.full((S, T), B)
+    Bm = np.repeat(BV[:, None], T, axis=1)
+    floor = Bm * (1 - ALPHA); capm = Bm * (1 + HEAD)
+    X = Bm.copy()
     nW = T // WIN
     for w in range(nW + (1 if T % WIN else 0)):
         sl = slice(w * WIN, min(T, (w + 1) * WIN)); L = sl.stop - sl.start
         if mode == "temporal":
             for s in range(S):
-                c = cost[s, sl]; base = np.full(L, floor); flex = ALPHA * B * L
-                X[s, sl] = greedy(c, base, np.full(L, cap), flex)
+                c = cost[s, sl]; base = floor[s, sl].copy(); flex = ALPHA * BV[s] * L
+                X[s, sl] = greedy(c, base, capm[s, sl], flex)
         elif mode == "spatial":
             for t in range(sl.start, sl.stop):
-                c = cost[:, t]; base = np.full(S, floor); flex = ALPHA * B * S
-                X[:, t] = greedy(c, base, np.full(S, cap), flex)
+                c = cost[:, t]; base = floor[:, t].copy(); flex = ALPHA * BV.sum()
+                X[:, t] = greedy(c, base, capm[:, t], flex)
         elif mode == "spatiotemporal":
-            c = cost[:, sl].ravel(); base = np.full(S * L, floor); flex = ALPHA * B * S * L
-            X[:, sl] = greedy(c, base, np.full(S * L, cap), flex).reshape(S, L)
+            c = cost[:, sl].ravel(); base = floor[:, sl].ravel().copy(); flex = ALPHA * BV.sum() * L
+            X[:, sl] = greedy(c, base, capm[:, sl].ravel(), flex).reshape(S, L)
     return X
 
 
@@ -66,7 +71,8 @@ def evaluate(X):
 
 def run_all(Y, ARCH, TAG, extra):
     rows = []
-    base = evaluate(np.full((S, T), B))
+    X0 = np.repeat(BV[:, None], T, axis=1)
+    base = evaluate(X0)
     for mode in ["temporal", "spatial", "spatiotemporal"]:
         for pol, key in POLICIES.items():
             sig = cube[key]
@@ -80,12 +86,12 @@ def run_all(Y, ARCH, TAG, extra):
             if mode == "temporal":
                 for s in range(S):
                     for m in METRICS:
-                        b0 = (cube[m][s] * B).sum(); r[f"site{s}_{m}"] = 100 * ((cube[m][s] * X[s]).sum() - b0) / b0
+                        b0 = (cube[m][s] * BV[s]).sum(); r[f"site{s}_{m}"] = 100 * ((cube[m][s] * X[s]).sum() - b0) / b0
             # bootstrap uncertainty of marginal-accounted changes
             if "boot" in cube:
                 for m, bk in [("carbon_marg", "carbon"), ("water_marg", "water"), ("scar_marg", "scar")]:
                     arr = cube["boot"][bk]  # [nboot, S, T]
-                    d = ((arr * X[None]).sum((1, 2)) - (arr * B).sum((1, 2))) / (arr * B).sum((1, 2)) * 100
+                    d = ((arr * X[None]).sum((1, 2)) - (arr * X0[None]).sum((1, 2))) / (arr * X0[None]).sum((1, 2)) * 100
                     r[f"d_{m}_lo"], r[f"d_{m}_hi"] = np.percentile(d, [2.5, 97.5])
                     r[f"p_{m}_pos"] = float((d > 0).mean())
             rows.append(r)

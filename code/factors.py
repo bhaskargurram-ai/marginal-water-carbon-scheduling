@@ -9,7 +9,7 @@ estimated per marginal region x season x local hour-of-day (with block-bootstrap
 import os as _os; WORK = _os.environ.get("MWC_WORK", _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..")))
 import os
 import sys, numpy as np, pandas as pd, duckdb
-Y = int(sys.argv[1]); R = WORK + ""; O = os.environ.get("OUTDIR", f"{R}/out")
+Y = int(sys.argv[1]); R = WORK; O = os.environ.get("OUTDIR", f"{R}/out")
 NBOOT = int(sys.argv[2]) if len(sys.argv) > 2 else 200
 rng = np.random.default_rng(Y)
 
@@ -23,12 +23,17 @@ TZ = {"PJM": "America/New_York", "MISO": "America/Chicago", "ERCO": "America/Chi
       "BPAT": "America/Los_Angeles", "NYIS": "America/New_York", "ISNE": "America/New_York", "PSCO": "America/Denver"}
 BAS = ["PJM", "MISO", "ERCO", "SWPP", "SOCO", "CISO", "TVA", "DUK", "SRP", "NEVP", "PACE", "GCPD", "PGE", "AZPS",
        "BPAT", "NYIS", "ISNE", "PSCO"]
+if os.environ.get("HUBS") == "ext":   # extended hub set (stressed western basins)
+    BAS += ["PNM", "WACM"]; TZ.update({"PNM": "America/Denver", "WACM": "America/Denver"})
 SEASON = {12: "DJF", 1: "DJF", 2: "DJF", 3: "MAM", 4: "MAM", 5: "MAM", 6: "JJA", 7: "JJA", 8: "JJA", 9: "SON", 10: "SON", 11: "SON"}
 
 con = duckdb.connect()
 # ---------- average factors ----------
 src_map = {"coal": "coal", "gas": "gas", "oil": "oil", "nuclear": "nuclear", "hydro": "hydro",
-           "hydro_excluding_pumped_storage": None, "solar": "solar", "wind": "wind", "geothermal": "other",
+           "hydro_excluding_pumped_storage": "hydro", "solar": "solar", "wind": "wind",
+           # EIA-930 relabelled these sources from July 2024 (no overlap with the old labels in any hour)
+           "solar_w_integrated_battery_storage": "solar", "solar_wo_integrated_battery_storage": "solar",
+           "wind_w_integrated_battery_storage": "wind", "wind_wo_integrated_battery_storage": "wind", "geothermal": "other",
            "other": "other", "unknown": "other"}
 g = con.execute(f"""SELECT balancing_authority_code_eia AS ba, datetime_utc AS h, generation_energy_source AS src,
        coalesce(net_generation_adjusted_mwh, net_generation_reported_mwh) AS mwh
@@ -74,7 +79,7 @@ cbi = cbi.groupby(["ic", "h"])[["g_mwh", "co2_t", "w_l", "sw_l", "swb_l"]].sum()
 ws = con.execute(f"""SELECT balancing_authority_code_eia AS ba, datetime_utc AS h,
         sum(coalesce(net_generation_adjusted_mwh, net_generation_reported_mwh)) AS vre
         FROM '{R}/data/pudl/core_eia930__hourly_net_generation_by_energy_source.parquet'
-        WHERE year(datetime_utc)={Y} AND generation_energy_source IN ('wind','solar') GROUP BY 1,2""").df()
+        WHERE year(datetime_utc)={Y} AND generation_energy_source IN ('wind','solar','wind_w_integrated_battery_storage','wind_wo_integrated_battery_storage','solar_w_integrated_battery_storage','solar_wo_integrated_battery_storage') GROUP BY 1,2""").df()
 ws["mr"] = ws.ba.map(mregion); ws = ws.groupby(["mr", "h"]).vre.sum().reset_index()
 dem = dem.merge(ws, on=["mr", "h"], how="left"); dem["nl"] = dem.d - dem.vre.fillna(0)
 

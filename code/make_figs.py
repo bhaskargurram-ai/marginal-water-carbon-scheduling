@@ -182,7 +182,7 @@ def fig6():
     for f in sorted(glob.glob(f"{O}/sim_*.parquet")):
         d = pd.read_parquet(f); st = d[d["mode"] == "spatiotemporal"].set_index("policy")
         r0 = d.iloc[0]; ex = json.loads(r0.get("extra", "{}") or "{}")
-        if r0.tag in ("aitrain", "aiint", "fcst", "noPHX", "dem", "phxAZPS", "phxDRY", "curtail", "base0", "phxMIX", "phxMIX75", "phxMIX25", "icl", "reclaim", "ctl") or (r0.tag == "alpha" and int(r0.year) == 2024): continue
+        if r0.tag in ("aitrain", "aiint", "fcst", "noPHX", "dem", "phxAZPS", "phxDRY", "curtail", "base0", "phxMIX", "phxMIX75", "phxMIX25", "phxMIX55", "phxMIX59", "icl", "reclaim", "ctl") or (r0.tag == "alpha" and int(r0.year) == 2024): continue
         lab = f"{int(r0.year)} {r0.arch}"
         if r0.tag == "alpha": lab += f", flexible share {r0.alpha:.0%}"
         if r0.tag == "win": lab += f", window {int(r0.win)} h"
@@ -223,5 +223,5 @@ def fig6():
 
 if __name__ == "__main__":
     import sys
-    sys.path.insert(0, WORK + "/code")
+    sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
     fig1(); F = fig2(); print(F.round(1).to_string()); fig3(); fig4(); fig5(); R = fig6(); print(R.round(2).to_string())

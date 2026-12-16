@@ -18,6 +18,12 @@ The pipeline estimates hourly **marginal CO₂ (MEF), marginal water-consumption
 | `ai_mix_{2023,2024}.csv` | AI workload mix (training / batch / interactive inference) |
 | `leave_one_hub_out_2023.csv`, `hub_contributions_2023.csv` | Fleet-composition diagnostics |
 | `avert_validation_2023.csv` | Comparison of marginal CO₂ factors with EPA AVERT |
+| `multiyear/marginal_factors_season_hour_{2019..2025}_18regions.csv` | Marginal factors for 18 regions (adds PNM and WACM), every year 2019–2025 |
+| `multiyear/average_factors_hourly_{2019..2025}_18regions.csv.gz` | Hourly average factors for the same regions |
+| `multiyear/multiyear_table.csv` | Scheduling outcomes by year (2019–2025) and fleet (stylized 15 hubs; 21 hubs equal; observed Phoenix split; capacity-weighted) |
+| `multiyear/leave_one_hub_out_2023_weighted_fleet.csv` | Leave-one-hub-out for the capacity-weighted 21-hub fleet |
+| `dc/phx_dc_utility_assign.csv` | Phoenix-area data centers (OpenStreetMap, ODbL) with SRP/APS assignment and footprint proxy |
+| `dc/hub_footprint_osm.json`, `dc/hub_weights_osm.json` | Data-center footprint within 50 km of each hub, used as hub sizes |
 
 Units: CO₂ kg/MWh; water L/MWh; scarcity-weighted water L-eq/MWh (Pfister WSI on WRI Aqueduct 3.0 monthly baseline water stress).
 
@@ -36,7 +42,13 @@ python sim.py 2023 TOWER 0.5 168 0.5 aitrain; python sim.py 2023 TOWER 0.2 24 0.
 python mc_fleet.py 2023 2000; python loo.py; python concentration.py
 python analysis.py 2023 TOWER
 python make_figs.py; python make_figs2.py     # figures to $MWC_WORK/paper/figs
+# extended 21-hub fleet, 2019-2025 (HUBS=ext adds six hubs and the PNM/WACM regions)
+mkdir -p $MWC_WORK/out_ext; bash multiyear.sh 2019 2020 2021 2022 2023 2024 2025
+export HUBS=ext OUTDIR=$MWC_WORK/out_ext SITE_W="$(cat $MWC_WORK/results/dc/hub_weights_osm.json)"
+for Y in 2019 2020 2021 2022 2023 2024 2025; do python sim.py $Y TOWER 0.3 24 0.5 extWMIX57 '{"nboot":0,"ba_mix":{"Phoenix":{"SRP":0.57,"AZPS":0.43}}}'; done
+python loho_ext.py 2023; python fig_years.py
 ```
+`SITE_W` sizes hubs by mapped data-center footprint (total load unchanged); `ba_mix` splits the Phoenix hub between SRP and AZPS as located facilities indicate. From July 2024 EIA-930 reports hydropower, wind and solar under new source labels; `factors.py` maps them to the earlier categories.
 On four CPU cores the main pipeline takes about 30 minutes, most of it spent downloading and aggregating the CEMS data.
 
 ## Code map

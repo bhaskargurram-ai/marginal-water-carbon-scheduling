@@ -6,8 +6,8 @@ Cooling archetypes (IT load -> facility energy and on-site water):
   DRY   : closed-loop dry coolers with mechanical trim (no on-site water)
 """
 import os as _os; WORK = _os.environ.get("MWC_WORK", _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..")))
-import gzip, numpy as np, pandas as pd, geopandas as gpd
-R = WORK + ""
+import os, gzip, numpy as np, pandas as pd, geopandas as gpd
+R = WORK
 
 SITES = pd.DataFrame([
     # name, BA, ISD station, lat, lon, tz
@@ -27,6 +27,15 @@ SITES = pd.DataFrame([
     ("Memphis", "TVA", "723340-13893", 35.10, -90.00, "America/Chicago"),
     ("Tulsa", "SWPP", "723560-13968", 36.30, -95.30, "America/Chicago"),
 ], columns=["site", "ba", "station", "lat", "lon", "tz"])
+if os.environ.get("HUBS") == "ext":   # extended hub set: additional data-centre hubs in water-stressed basins
+    SITES = pd.concat([SITES, pd.DataFrame([
+        ("Las Vegas", "NEVP", "723860-23169", 36.07, -115.16, "America/Los_Angeles"),
+        ("Denver", "PSCO", "725650-03017", 39.85, -104.66, "America/Denver"),
+        ("San Antonio", "ERCO", "722530-12921", 29.54, -98.48, "America/Chicago"),
+        ("Abilene", "ERCO", "722660-13962", 32.41, -99.68, "America/Chicago"),
+        ("Albuquerque", "PNM", "723650-23050", 35.04, -106.62, "America/Denver"),
+        ("Cheyenne", "WACM", "725640-24018", 41.16, -104.81, "America/Denver"),
+    ], columns=SITES.columns)], ignore_index=True)
 
 
 def wsi_pfister(wta):
